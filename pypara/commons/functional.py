@@ -9,7 +9,7 @@ _T = TypeVar("_T")
 
 def identity(x: _T) -> _T:
     """
-    Provides the identity function.
+    Provide the identity function.
 
     :param x: Any value of the generic type.
     :return: The value consumed.
@@ -22,7 +22,7 @@ def identity(x: _T) -> _T:
 
 def chunk(lst: list[_T], n: int) -> Iterable[list[_T]]:
     """
-    Splits given list in chunks of given size and returns them in an iterable.
+    Split given list in chunks of given size and return them in an iterable.
 
     :param lst: List of items.
     :param n: Chunks size.

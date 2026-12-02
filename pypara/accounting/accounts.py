@@ -105,7 +105,7 @@ class AccountType(Enum):
     EXPENSES = "EXPENSES"
 
     def __lt__(self, other: "AccountType") -> bool:
-        """Provides a comparison for account type enums."""
+        """Provide a comparison for account type enums."""
         ## Provides the order of enums:
         order: dict[AccountType, int] = {
             AccountType.ASSETS: 0,
@@ -225,7 +225,7 @@ class COA:
     rootspec: InitVar[dict[AccountType, tuple[Code, str]] | None] = None
 
     def __post_init__(self, rootspec: dict[AccountType, tuple[Code, str]] | None) -> None:
-        """Initializes the root accounts buffer."""
+        """Initialize the root accounts buffer."""
         ## Do we have a rootspec?
         rootspec = rootspec or {}
 
@@ -238,7 +238,7 @@ class COA:
             self._accounts[code] = RootAccount(code, name, t, self)
 
     def __iter__(self) -> Iterator[tuple[Code, Account]]:
-        """Returns an iterable of account code and account tuples."""
+        """Return an iterable of account code and account tuples."""
         return ((c, a) for c, a in self._accounts.items())
 
     @property
@@ -258,7 +258,7 @@ class COA:
 
     def find(self, code: Code) -> Account | None:
         """
-        Attempts to find and return the account by the given code.
+        Attempt to find and return the account by the given code.
 
         :param code: Code of the account we want to retrieve.
         :return: :py:class:`Account` identified by the given code if found, ``None`` otherwise.
@@ -267,7 +267,7 @@ class COA:
 
     def subaccounts(self, account: Account) -> list[Account]:
         """
-        Attempts to find and return sub-accounts of the given account.
+        Attempt to find and return sub-accounts of the given account.
 
         :param account: Account we want to retrieve sub-accounts of.
         :return: List of sub-accounts.
@@ -285,7 +285,7 @@ class COA:
 
     def add(self, parent: Code, code: Code, name: str) -> Account:
         """
-        Attempts to add a new account to the chart of accounts.
+        Attempt to add a new account to the chart of accounts.
 
         :param parent: Code of the parent account.
         :param code: Account code.
@@ -332,7 +332,7 @@ class COA:
 
     def print(self) -> None:
         """
-        Prints the chart of accounts in a tree-like form.
+        Print the chart of accounts in a tree-like form.
 
         :param coa: Chart of accounts to print.
         """
@@ -342,7 +342,7 @@ class COA:
     @classmethod
     def _print_node(cls, node: "COA.Node", level: int = 0) -> None:
         """
-        Prints a node.
+        Print a node.
 
         This is an auxiliary function to :py:func:`print_coa`.
 

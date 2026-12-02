@@ -29,7 +29,7 @@ class IncompatibleCurrencyError(ValueError):
     """Indicates an attempt to perform monetary operations with incompatible currencies."""
 
     def __init__(self, ccy1: Currency, ccy2: Currency, operation: str = "<Unspecified>") -> None:
-        """Initializes an incompatible currency error message."""
+        """Initialize an incompatible currency error message."""
         ## Keep slots:
         self.ccy1 = ccy1
         self.ccy2 = ccy2
@@ -81,7 +81,7 @@ class Money(ABC):
     @abstractmethod
     def is_equal(self, other: Any) -> bool:
         """
-        Checks the equality of two money objects.
+        Check the equality of two money objects.
 
         In particular:
 
@@ -92,7 +92,7 @@ class Money(ABC):
     @abstractmethod
     def as_boolean(self) -> bool:
         """
-        Returns the logical representation of the money object.
+        Return the logical representation of the money object.
 
         In particular:
 
@@ -102,15 +102,15 @@ class Money(ABC):
 
     @abstractmethod
     def as_float(self) -> float:
-        """Returns the quantity as a ``float`` if *defined*, raises :class:`MonetaryOperationException` otherwise."""
+        """Return the quantity as a ``float`` if *defined*, raise :class:`MonetaryOperationException` otherwise."""
 
     @abstractmethod
     def as_integer(self) -> int:
-        """Returns the quantity as an ``int`` if *defined*, raises :class:`MonetaryOperationException` otherwise."""
+        """Return the quantity as an ``int`` if *defined*, raise :class:`MonetaryOperationException` otherwise."""
 
     @abstractmethod
     def abs(self) -> "Money":
-        """Returns the absolute money if *defined*, itself otherwise."""
+        """Return the absolute money if *defined*, itself otherwise."""
 
     @abstractmethod
     def negative(self) -> "Money":
@@ -118,16 +118,16 @@ class Money(ABC):
 
     @abstractmethod
     def positive(self) -> "Money":
-        """Returns same monetary value if *defined*, itself otherwise."""
+        """Return same monetary value if *defined*, itself otherwise."""
 
     @abstractmethod
     def round(self, ndigits: int = 0) -> "Money":
-        """Rounds the quantity to ``ndigits`` by using ``HALF_EVEN`` method if *defined*, returns itself otherwise."""
+        """Round the quantity to ``ndigits`` by using ``HALF_EVEN`` method if *defined*, return itself otherwise."""
 
     @abstractmethod
     def add(self, other: "Money") -> "Money":
         """
-        Performs monetary addition on the money object and the given ``other`` money object.
+        Perform monetary addition on the money object and the given ``other`` money object.
 
         Note that:
 
@@ -139,7 +139,7 @@ class Money(ABC):
     @abstractmethod
     def scalar_add(self, other: Numeric) -> "Money":
         """
-        Performs scalar addition on the quantity of the money.
+        Perform scalar addition on the quantity of the money.
 
         Note that undefined money object is returned as is.
         """
@@ -147,7 +147,7 @@ class Money(ABC):
     @abstractmethod
     def subtract(self, other: "Money") -> "Money":
         """
-        Performs monetary subtraction on the money object and the given ``other`` money object.
+        Perform monetary subtraction on the money object and the given ``other`` money object.
 
         Note that:
 
@@ -161,7 +161,7 @@ class Money(ABC):
     @abstractmethod
     def scalar_subtract(self, other: Numeric) -> "Money":
         """
-        Performs scalar subtraction on the quantity of the money.
+        Perform scalar subtraction on the quantity of the money.
 
         Note that undefined money object is returned as is.
         """
@@ -169,7 +169,7 @@ class Money(ABC):
     @abstractmethod
     def multiply(self, other: Numeric) -> "Money":
         """
-        Performs scalar multiplication.
+        Perform scalar multiplication.
 
         Note that undefined money object is returned as is.
         """
@@ -177,7 +177,7 @@ class Money(ABC):
     @abstractmethod
     def divide(self, other: Numeric) -> "Money":
         """
-        Performs ordinary division on the money object if *defined*, itself otherwise.
+        Perform ordinary division on the money object if *defined*, itself otherwise.
 
         Note that division by zero yields an undefined money object.
         """
@@ -185,7 +185,7 @@ class Money(ABC):
     @abstractmethod
     def floor_divide(self, other: Numeric) -> "Money":
         """
-        Performs floor division on the money object if *defined*, itself otherwise.
+        Perform floor division on the money object if *defined*, itself otherwise.
 
         Note that division by zero yields an undefined money object.
         """
@@ -193,7 +193,7 @@ class Money(ABC):
     @abstractmethod
     def lt(self, other: "Money") -> bool:
         """
-        Applies "less than" comparison against ``other`` money.
+        Apply "less than" comparison against ``other`` money.
 
         Note that:
 
@@ -206,7 +206,7 @@ class Money(ABC):
     @abstractmethod
     def lte(self, other: "Money") -> bool:
         """
-        Applies "less than or equal to" comparison against ``other`` money.
+        Apply "less than or equal to" comparison against ``other`` money.
 
         Note that:
 
@@ -219,7 +219,7 @@ class Money(ABC):
     @abstractmethod
     def gt(self, other: "Money") -> bool:
         """
-        Applies "greater than" comparison against ``other`` money.
+        Apply "greater than" comparison against ``other`` money.
 
         Note that:
 
@@ -233,7 +233,7 @@ class Money(ABC):
     @abstractmethod
     def gte(self, other: "Money") -> bool:
         """
-        Applies "greater than or equal to" comparison against ``other`` money.
+        Apply "greater than or equal to" comparison against ``other`` money.
 
         Note that:
 
@@ -248,7 +248,7 @@ class Money(ABC):
     @abstractmethod
     def or_else(self, e: Callable[[], "Money"]) -> "Money":
         """
-        Returns itself if the monetary value is defined, the value of the given combinator otherwise.
+        Return itself if the monetary value is defined, the value of the given combinator otherwise.
 
         >>> from pypara.currencies import Currencies
         >>> fallback = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
@@ -263,7 +263,7 @@ class Money(ABC):
     @abstractmethod
     def fmap(self, f: Callable[["SomeMoney"], "Money"]) -> "Money":
         """
-        Applies the given function to the monetary value if *defined*, returns undefined monetary value otherwise.
+        Apply the given function to the monetary value if *defined*, return undefined monetary value otherwise.
 
         >>> import datetime
         >>> from pypara.currencies import Currencies
@@ -283,7 +283,7 @@ class Money(ABC):
     @abstractmethod
     def dimap(self, f: Callable[["SomeMoney"], _T], e: Callable[[], _T]) -> _T:
         """
-        Applies the given function to the monetary value if *defined*, calls the given combinator otherwise.
+        Apply the given function to the monetary value if *defined*, call the given combinator otherwise.
 
         The result of whichever is called is returned.
 
@@ -298,20 +298,20 @@ class Money(ABC):
 
     @abstractmethod
     def with_ccy(self, ccy: Currency) -> "Money":
-        """Creates a new money object with the given currency if money is *defined*, returns itself otherwise."""
+        """Create a new money object with the given currency if money is *defined*, return itself otherwise."""
 
     @abstractmethod
     def with_qty(self, qty: Decimal) -> "Money":
-        """Creates a new money object with the given quantity if money is *defined*, returns itself otherwise."""
+        """Create a new money object with the given quantity if money is *defined*, return itself otherwise."""
 
     @abstractmethod
     def with_dov(self, dov: Date) -> "Money":
-        """Creates a new money object with the given value date if money is *defined*, returns itself otherwise."""
+        """Create a new money object with the given value date if money is *defined*, return itself otherwise."""
 
     @abstractmethod
     def ccy_or(self, default: Currency) -> Currency:
         """
-        Returns the ``ccy`` if the monetary value is *defined*, ``default`` otherwise.
+        Return the ``ccy`` if the monetary value is *defined*, ``default`` otherwise.
 
         >>> from pypara.currencies import Currencies
         >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
@@ -325,7 +325,7 @@ class Money(ABC):
     @abstractmethod
     def ccy_or_none(self) -> Currency | None:
         """
-        Returns the ``ccy`` if the monetary value is *defined*, ``None`` otherwise.
+        Return the ``ccy`` if the monetary value is *defined*, ``None`` otherwise.
 
         >>> from pypara.currencies import Currencies
         >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
@@ -339,7 +339,7 @@ class Money(ABC):
     @abstractmethod
     def qty_or(self, default: Decimal) -> Decimal:
         """
-        Returns the ``qty`` if the monetary value is *defined*, ``default`` otherwise.
+        Return the ``qty`` if the monetary value is *defined*, ``default`` otherwise.
 
         >>> from pypara.currencies import Currencies
         >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
@@ -353,7 +353,7 @@ class Money(ABC):
     @abstractmethod
     def qty_or_zero(self) -> Decimal:
         """
-        Returns the ``qty`` if the monetary value is *defined*, ``0`` otherwise.
+        Return the ``qty`` if the monetary value is *defined*, ``0`` otherwise.
 
         >>> from pypara.currencies import Currencies
         >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
@@ -367,7 +367,7 @@ class Money(ABC):
     @abstractmethod
     def qty_or_none(self) -> Decimal | None:
         """
-        Returns the ``qty`` if the monetary value is *defined*, ``None`` otherwise.
+        Return the ``qty`` if the monetary value is *defined*, ``None`` otherwise.
 
         >>> from pypara.currencies import Currencies
         >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
@@ -381,7 +381,7 @@ class Money(ABC):
     @abstractmethod
     def qty_or_else(self, e: Callable[[], _T]) -> Decimal | _T:
         """
-        Returns the ``qty`` if the monetary value is *defined*, the value of the call of provided combinator otherwise.
+        Return the ``qty`` if the monetary value is *defined*, the value of the call of provided combinator otherwise.
 
         >>> from pypara.currencies import Currencies
         >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
@@ -399,7 +399,7 @@ class Money(ABC):
     @abstractmethod
     def qty_map(self, f: Callable[[Decimal], _T], e: Callable[[], _T]) -> _T:
         """
-        Applies the given function to the ``qty`` if *defined*, calls the given combinator otherwise.
+        Apply the given function to the ``qty`` if *defined*, call the given combinator otherwise.
 
         The result of whichever is called is returned.
 
@@ -415,7 +415,7 @@ class Money(ABC):
     @abstractmethod
     def dov_or(self, default: Date) -> Date:
         """
-        Returns the ``dov`` if the monetary value is *defined*, ``default`` otherwise.
+        Return the ``dov`` if the monetary value is *defined*, ``default`` otherwise.
 
         >>> from pypara.currencies import Currencies
         >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
@@ -429,7 +429,7 @@ class Money(ABC):
     @abstractmethod
     def dov_or_none(self) -> Date | None:
         """
-        Returns the ``dov`` if the monetary value is *defined*, ``None`` otherwise.
+        Return the ``dov`` if the monetary value is *defined*, ``None`` otherwise.
 
         >>> from pypara.currencies import Currencies
         >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
@@ -443,7 +443,7 @@ class Money(ABC):
     @abstractmethod
     def convert(self, to: Currency, asof: Date | None = None, strict: bool = False) -> "Money":
         """
-        Converts the monetary value from one currency to another.
+        Convert the monetary value from one currency to another.
 
         Raises :class:`FXRateLookupError` if no foreign exchange rate can be
         found for conversion.
@@ -491,7 +491,7 @@ class Money(ABC):
 
     @classmethod
     def of(cls, ccy: Currency | None, qty: Decimal | None, dov: Date | None) -> "Money":
-        """Provides a factory method to create a new money object in a safe manner."""
+        """Provide a factory method to create a new money object in a safe manner."""
         if qty is None or ccy is None or dov is None:
             return NoMoney
         return SomeMoney(ccy, ccy.quantize(qty), dov)
@@ -1004,7 +1004,7 @@ class Price(ABC):
     @abstractmethod
     def is_equal(self, other: Any) -> bool:
         """
-        Checks the equality of two price objects.
+        Check the equality of two price objects.
 
         In particular:
 
@@ -1015,7 +1015,7 @@ class Price(ABC):
     @abstractmethod
     def as_boolean(self) -> bool:
         """
-        Returns the logical representation of the price object.
+        Return the logical representation of the price object.
 
         In particular:
 
@@ -1025,15 +1025,15 @@ class Price(ABC):
 
     @abstractmethod
     def as_float(self) -> float:
-        """Returns the quantity as a ``float`` if *defined*, raises class:`MonetaryOperationException` otherwise."""
+        """Return the quantity as a ``float`` if *defined*, raise class:`MonetaryOperationException` otherwise."""
 
     @abstractmethod
     def as_integer(self) -> int:
-        """Returns the quantity as an ``int`` if *defined*, raises class:`MonetaryOperationException` otherwise."""
+        """Return the quantity as an ``int`` if *defined*, raise class:`MonetaryOperationException` otherwise."""
 
     @abstractmethod
     def abs(self) -> "Price":
-        """Returns the absolute price if *defined*, itself otherwise."""
+        """Return the absolute price if *defined*, itself otherwise."""
 
     @abstractmethod
     def negative(self) -> "Price":
@@ -1041,16 +1041,16 @@ class Price(ABC):
 
     @abstractmethod
     def positive(self) -> "Price":
-        """Returns same monetary value if *defined*, itself otherwise."""
+        """Return same monetary value if *defined*, itself otherwise."""
 
     @abstractmethod
     def round(self, ndigits: int = 0) -> "Price":
-        """Rounds the quantity to ``ndigits`` by using ``HALF_EVEN`` method if *defined*, returns itself otherwise."""
+        """Round the quantity to ``ndigits`` by using ``HALF_EVEN`` method if *defined*, return itself otherwise."""
 
     @abstractmethod
     def add(self, other: "Price") -> "Price":
         """
-        Performs monetary addition on the price object and the given ``other`` price object.
+        Perform monetary addition on the price object and the given ``other`` price object.
 
         Note that:
 
@@ -1064,7 +1064,7 @@ class Price(ABC):
     @abstractmethod
     def scalar_add(self, other: Numeric) -> "Price":
         """
-        Performs scalar addition on the quantity of the price.
+        Perform scalar addition on the quantity of the price.
 
         Note that undefined price object is returned as is.
         """
@@ -1072,7 +1072,7 @@ class Price(ABC):
     @abstractmethod
     def subtract(self, other: "Price") -> "Price":
         """
-        Performs monetary subtraction on the price object and the given ``other`` price object.
+        Perform monetary subtraction on the price object and the given ``other`` price object.
 
         Note that:
 
@@ -1086,7 +1086,7 @@ class Price(ABC):
     @abstractmethod
     def scalar_subtract(self, other: Numeric) -> "Price":
         """
-        Performs scalar subtraction on the quantity of the price.
+        Perform scalar subtraction on the quantity of the price.
 
         Note that undefined price object is returned as is.
         """
@@ -1094,7 +1094,7 @@ class Price(ABC):
     @abstractmethod
     def multiply(self, other: Numeric) -> "Price":
         """
-        Performs scalar multiplication.
+        Perform scalar multiplication.
 
         Note that undefined price object is returned as is.
         """
@@ -1102,7 +1102,7 @@ class Price(ABC):
     @abstractmethod
     def times(self, other: Numeric) -> "Money":
         """
-        Performs monetary multiplication operation.
+        Perform monetary multiplication operation.
 
         Note that undefined price object is returned as is.
         """
@@ -1110,7 +1110,7 @@ class Price(ABC):
     @abstractmethod
     def divide(self, other: Numeric) -> "Price":
         """
-        Performs ordinary division on the price object if *defined*, itself otherwise.
+        Perform ordinary division on the price object if *defined*, itself otherwise.
 
         Note that division by zero yields an undefined price object.
         """
@@ -1118,7 +1118,7 @@ class Price(ABC):
     @abstractmethod
     def floor_divide(self, other: Numeric) -> "Price":
         """
-        Performs floor division on the price object if *defined*, itself otherwise.
+        Perform floor division on the price object if *defined*, itself otherwise.
 
         Note that division by zero yields an undefined price object.
 
@@ -1127,7 +1127,7 @@ class Price(ABC):
     @abstractmethod
     def lt(self, other: "Price") -> bool:
         """
-        Applies "less than" comparison against ``other`` price.
+        Apply "less than" comparison against ``other`` price.
 
         Note that:
 
@@ -1140,7 +1140,7 @@ class Price(ABC):
     @abstractmethod
     def lte(self, other: "Price") -> bool:
         """
-        Applies "less than or equal to" comparison against ``other`` price.
+        Apply "less than or equal to" comparison against ``other`` price.
 
         Note that:
 
@@ -1153,7 +1153,7 @@ class Price(ABC):
     @abstractmethod
     def gt(self, other: "Price") -> bool:
         """
-        Applies "greater than" comparison against ``other`` price.
+        Apply "greater than" comparison against ``other`` price.
 
         Note that:
 
@@ -1167,7 +1167,7 @@ class Price(ABC):
     @abstractmethod
     def gte(self, other: "Price") -> bool:
         """
-        Applies "greater than or equal to" comparison against ``other`` price.
+        Apply "greater than or equal to" comparison against ``other`` price.
 
         Note that:
 
@@ -1182,7 +1182,7 @@ class Price(ABC):
     @abstractmethod
     def or_else(self, e: Callable[[], "Price"]) -> "Price":
         """
-        Returns itself if the monetary value is defined, the value of the given combinator otherwise.
+        Return itself if the monetary value is defined, the value of the given combinator otherwise.
 
         >>> from pypara.currencies import Currencies
         >>> fallback = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
@@ -1197,7 +1197,7 @@ class Price(ABC):
     @abstractmethod
     def fmap(self, f: Callable[["SomePrice"], "Price"]) -> "Price":
         """
-        Applies the given function to the monetary value if *defined*, returns undefined monetary value otherwise.
+        Apply the given function to the monetary value if *defined*, return undefined monetary value otherwise.
 
         >>> import datetime
         >>> from pypara.currencies import Currencies
@@ -1217,7 +1217,7 @@ class Price(ABC):
     @abstractmethod
     def dimap(self, f: Callable[["SomePrice"], _T], e: Callable[[], _T]) -> _T:
         """
-        Applies the given function to the monetary value if *defined*, calls the given combinator otherwise.
+        Apply the given function to the monetary value if *defined*, call the given combinator otherwise.
 
         The result of whichever is called is returned.
 
@@ -1232,20 +1232,20 @@ class Price(ABC):
 
     @abstractmethod
     def with_ccy(self, ccy: Currency) -> "Price":
-        """Creates a new price object with the given currency if price is *defined*, returns itself otherwise."""
+        """Create a new price object with the given currency if price is *defined*, return itself otherwise."""
 
     @abstractmethod
     def with_qty(self, qty: Decimal) -> "Price":
-        """Creates a new price object with the given quantity if price is *defined*, returns itself otherwise."""
+        """Create a new price object with the given quantity if price is *defined*, return itself otherwise."""
 
     @abstractmethod
     def with_dov(self, dov: Date) -> "Price":
-        """Creates a new price object with the given value date if price is *defined*, returns itself otherwise."""
+        """Create a new price object with the given value date if price is *defined*, return itself otherwise."""
 
     @abstractmethod
     def ccy_or(self, default: Currency) -> Currency:
         """
-        Returns the ``ccy`` if the monetary value is *defined*, ``default`` otherwise.
+        Return the ``ccy`` if the monetary value is *defined*, ``default`` otherwise.
 
         >>> from pypara.currencies import Currencies
         >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
@@ -1259,7 +1259,7 @@ class Price(ABC):
     @abstractmethod
     def ccy_or_none(self) -> Currency | None:
         """
-        Returns the ``ccy`` if the monetary value is *defined*, ``None`` otherwise.
+        Return the ``ccy`` if the monetary value is *defined*, ``None`` otherwise.
 
         >>> from pypara.currencies import Currencies
         >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
@@ -1273,7 +1273,7 @@ class Price(ABC):
     @abstractmethod
     def qty_or(self, default: Decimal) -> Decimal:
         """
-        Returns the ``qty`` if the monetary value is *defined*, ``default`` otherwise.
+        Return the ``qty`` if the monetary value is *defined*, ``default`` otherwise.
 
         >>> from pypara.currencies import Currencies
         >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
@@ -1287,7 +1287,7 @@ class Price(ABC):
     @abstractmethod
     def qty_or_zero(self) -> Decimal:
         """
-        Returns the ``qty`` if the monetary value is *defined*, ``0`` otherwise.
+        Return the ``qty`` if the monetary value is *defined*, ``0`` otherwise.
 
         >>> from pypara.currencies import Currencies
         >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
@@ -1301,7 +1301,7 @@ class Price(ABC):
     @abstractmethod
     def qty_or_none(self) -> Decimal | None:
         """
-        Returns the ``qty`` if the monetary value is *defined*, ``None`` otherwise.
+        Return the ``qty`` if the monetary value is *defined*, ``None`` otherwise.
 
         >>> from pypara.currencies import Currencies
         >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
@@ -1315,7 +1315,7 @@ class Price(ABC):
     @abstractmethod
     def qty_or_else(self, e: Callable[[], _T]) -> Decimal | _T:
         """
-        Returns the ``qty`` if the monetary value is *defined*, the value of the call of provided combinator otherwise.
+        Return the ``qty`` if the monetary value is *defined*, the value of the call of provided combinator otherwise.
 
         >>> from pypara.currencies import Currencies
         >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
@@ -1333,7 +1333,7 @@ class Price(ABC):
     @abstractmethod
     def qty_map(self, f: Callable[[Decimal], _T], e: Callable[[], _T]) -> _T:
         """
-        Applies the given function to the ``qty`` if *defined*, calls the given combinator otherwise.
+        Apply the given function to the ``qty`` if *defined*, call the given combinator otherwise.
 
         The result of whichever is called is returned.
 
@@ -1349,7 +1349,7 @@ class Price(ABC):
     @abstractmethod
     def dov_or(self, default: Date) -> Date:
         """
-        Returns the ``dov`` if the monetary value is *defined*, ``default`` otherwise.
+        Return the ``dov`` if the monetary value is *defined*, ``default`` otherwise.
 
         >>> from pypara.currencies import Currencies
         >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
@@ -1363,7 +1363,7 @@ class Price(ABC):
     @abstractmethod
     def dov_or_none(self) -> Date | None:
         """
-        Returns the ``dov`` if the monetary value is *defined*, ``None`` otherwise.
+        Return the ``dov`` if the monetary value is *defined*, ``None`` otherwise.
 
         >>> from pypara.currencies import Currencies
         >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
@@ -1377,7 +1377,7 @@ class Price(ABC):
     @abstractmethod
     def convert(self, to: Currency, asof: Date | None = None, strict: bool = False) -> "Price":
         """
-        Converts the monetary value from one currency to another.
+        Convert the monetary value from one currency to another.
 
         Raises :class:`FXRateLookupError` if no foreign exchange rate can be
         found for conversion.
@@ -1430,7 +1430,7 @@ class Price(ABC):
 
     @classmethod
     def of(cls, ccy: Currency | None, qty: Decimal | None, dov: Date | None) -> "Price":
-        """Provides a factory method to create a new price object in a safe manner."""
+        """Provide a factory method to create a new price object in a safe manner."""
         if qty is None or ccy is None or dov is None:
             return NoPrice
         return SomePrice(ccy, qty, dov)

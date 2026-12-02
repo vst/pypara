@@ -156,7 +156,6 @@ ignore = [
   ## rule.
 
   ## <BEGIN-RUFF-IGNORE>
-  "D401",    ##   176   https://docs.astral.sh/ruff/rules/non-imperative-mood/
   "D102",    ##   165   https://docs.astral.sh/ruff/rules/undocumented-public-method/
   "D103",    ##   132   https://docs.astral.sh/ruff/rules/undocumented-public-function/
   "ARG002",  ##    50   https://docs.astral.sh/ruff/rules/unused-method-argument/
@@ -189,8 +188,8 @@ ignore = [
   "N818",    ##     1   https://docs.astral.sh/ruff/rules/error-suffix-on-exception-name/
   "RUF102",  ##     1   https://docs.astral.sh/ruff/rules/invalid-rule-code/
   ##
-  ## Number of Unique Codes : 32
-  ## Total Issues           : 741
+  ## Number of Unique Codes : 31
+  ## Total Issues           : 565
   ## <END-RUFF-IGNORE>
 ]
 

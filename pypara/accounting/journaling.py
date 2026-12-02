@@ -38,7 +38,7 @@ class Direction(Enum):
     @classmethod
     def of(cls, quantity: Quantity) -> "Direction":
         """
-        Returns the corresponding direction as per the sign of the quantity.
+        Return the corresponding direction as per the sign of the quantity.
 
         :param quantity: Quantity to find the direction of.
         :return: Direction for the quantity.
@@ -126,7 +126,7 @@ class JournalEntry(Generic[_T]):
 
     def post(self, date: datetime.date, account: Account, quantity: Quantity) -> "JournalEntry[_T]":
         """
-        Posts an increment/decrement event (depending on the sign of ``quantity``) to the given account.
+        Post an increment/decrement event (depending on the sign of ``quantity``) to the given account.
 
         If the quantity is ``0``, nothing is posted.
 
@@ -141,7 +141,7 @@ class JournalEntry(Generic[_T]):
 
     def validate(self) -> None:
         """
-        Performs validations on the instance.
+        Perform validations on the instance.
 
         :raises AssertionError: If the journal entry is inconsistent.
         """

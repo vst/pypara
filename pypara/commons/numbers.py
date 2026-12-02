@@ -41,7 +41,7 @@ class NaturalNumber(int):
 
     def __new__(cls, value: int) -> "NaturalNumber":
         """
-        Attempts to create a new instance.
+        Attempt to create a new instance.
 
         :param value: A non-negative integer.
         :raises AssertionError: If ``value`` is not a non-negative integer.
@@ -59,7 +59,7 @@ class PositiveInteger(int):
 
     def __new__(cls, value: int) -> "PositiveInteger":
         """
-        Attempts to create a new instance.
+        Attempt to create a new instance.
 
         :param value: A positive integer.
         :raises AssertionError: If ``value`` is not a positive integer.
@@ -101,12 +101,12 @@ HUNDRED = Decimal(100)
 
 
 def make_quantizer(precision: int) -> Decimal:
-    """Creates a quantifier as per the given precision."""
+    """Create a quantifier as per the given precision."""
     return Decimal(f"0.{''.join(['0' * precision])}")
 
 
 def make_quantize_func(quantizer: Decimal) -> Callable[[Decimal], Decimal]:
-    """Creates a quantize function with the given quantizer."""
+    """Create a quantize function with the given quantizer."""
     return lambda x: x.quantize(quantizer)
 
 
@@ -174,7 +174,7 @@ Decimal('2E-12')
 
 def isum(xs: Iterable[DecimalLike], start: DecimalLike | None = None) -> DecimalLike:
     """
-    Computes the sum of an iterable of :py:class:`DecimalLike` values.
+    Compute the sum of an iterable of :py:class:`DecimalLike` values.
 
     Such values are of type :py:class:`Amount` or :py:class:`Quantity`, or :py:class:`Decimal` itself.
 
@@ -199,7 +199,7 @@ def isum(xs: Iterable[DecimalLike], start: DecimalLike | None = None) -> Decimal
 
 def sign(x: Numeric) -> int:
     """
-    Defines a sign predicate for numeric values (ints, floats and Decimals).
+    Define a sign predicate for numeric values (ints, floats and Decimals).
 
     :param number: A number.
     :return: The sign of the given number.
@@ -226,7 +226,7 @@ def sign(x: Numeric) -> int:
 
 def normalize(value: Decimal) -> Decimal:
     """
-    Normalizes a given decimal value.
+    Normalize a given decimal value.
 
     :param value: The decimal value to be normalized.
     :return: The normalized decimal value.
@@ -239,7 +239,7 @@ def normalize(value: Decimal) -> Decimal:
 
 def weirdiv(dividend: Decimal | None, divisor: Decimal | None) -> Decimal:
     """
-    Provides a division for weirdos.
+    Provide a division for weirdos.
 
     Essentially, we are using this function at such call-sites where we don't have control over the incoming data, and
     lazy enough to bother doing it there.

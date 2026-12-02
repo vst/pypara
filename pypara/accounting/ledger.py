@@ -109,7 +109,7 @@ class Ledger(Generic[_T]):
 
     def add(self, posting: Posting[_T]) -> LedgerEntry[_T]:
         """
-        Adds a new ledger entry.
+        Add a new ledger entry.
 
         :param posting: Posting the ledger entry is based on.
         :return: The new ledger entry.
@@ -139,7 +139,7 @@ def build_general_ledger(
     period: DateRange, journal: Iterable[JournalEntry[_T]], initial: InitialBalances
 ) -> GeneralLedger[_T]:
     """
-    Builds a general ledger.
+    Build a general ledger.
 
     :param period: Accounting period.
     :param journal: All available journal entries.
@@ -179,7 +179,7 @@ def compile_general_ledger_program(
     read_journal_entries: ReadJournalEntries[_T],
 ) -> GeneralLedgerProgram[_T]:
     """
-    Builds a program which produces a general ledger for a period.
+    Build a program which produces a general ledger for a period.
 
     Consumes implementations of the algebra and returns a program which consumes opening and closing dates and produces
     a general ledger.

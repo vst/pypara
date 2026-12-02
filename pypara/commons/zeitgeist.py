@@ -123,7 +123,7 @@ class OpenDateRange:
 
     @staticmethod
     def _drange(start: Date, end: Date) -> Iterator[Date]:
-        """Returns a date range."""
+        """Return a date range."""
         while start <= end:
             yield start
             start = start + TimeDelta(days=1)
@@ -197,7 +197,7 @@ class DateRange(Iterable[Date]):
 
     def __post_init__(self) -> None:
         """
-        Checks whether the two date endpoints are consistent.
+        Check whether the two date endpoints are consistent.
 
         :raises AssertError: If ``since`` is later than ``until``.
         """
@@ -205,7 +205,7 @@ class DateRange(Iterable[Date]):
 
     def __iter__(self) -> Iterator[Date]:
         """
-        Returns an iterator for dates within the date-range in ascending order.
+        Return an iterator for dates within the date-range in ascending order.
 
         :return: An :py:class:`typing.Iterator` of :py:class:`datetime.date` instances.
         """
@@ -262,7 +262,7 @@ class DateRange(Iterable[Date]):
     @classmethod
     def pivotal(cls, pivot: Date, n_prev: NaturalNumber, n_next: NaturalNumber) -> "DateRange":
         """
-        Creates a :py:class:`DateRange` around the given ``pivot`` date in time.
+        Create a :py:class:`DateRange` around the given ``pivot`` date in time.
 
         The date range is since ``n_prev`` years back and until ``n_next`` years forward as per the pivot date.
 
@@ -308,7 +308,7 @@ class DateRange(Iterable[Date]):
     @classmethod
     def dtd(cls, date: Date) -> "DateRange":
         """
-        Returns day-to-date date range as of the given date.
+        Return day-to-date date range as of the given date.
 
         :param date: To-date.
         :return: Day-to-date (DTD) date range.
@@ -325,7 +325,7 @@ class DateRange(Iterable[Date]):
     @classmethod
     def mtd(cls, date: Date) -> "DateRange":
         """
-        Returns month-to-date date range as of the given date.
+        Return month-to-date date range as of the given date.
 
         :param date: To-date.
         :return: Month-to-date (MTD) date range.
@@ -342,7 +342,7 @@ class DateRange(Iterable[Date]):
     @classmethod
     def ytd(cls, date: Date) -> "DateRange":
         """
-        Returns year-to-date date range as of the given date.
+        Return year-to-date date range as of the given date.
 
         :param date: To-date.
         :return: Year-to-date (YTD) date range.
@@ -359,7 +359,7 @@ class DateRange(Iterable[Date]):
     @classmethod
     def year(cls, year: PositiveInteger) -> "DateRange":
         """
-        Returns a full year date range for the given year.
+        Return a full year date range for the given year.
 
         :param year: The year.
         :return: Year date range.
@@ -374,7 +374,7 @@ class DateRange(Iterable[Date]):
     @classmethod
     def cover(cls, first: "DateRange", *rest: "DateRange") -> "DateRange":
         """
-        Returns the date-range that covers all given date ranges.
+        Return the date-range that covers all given date ranges.
 
         :param first: First date range.
         :param rest: Rest of date ranges.
@@ -427,7 +427,7 @@ FinancialPeriods = dict[str, DateRange]
 
 def make_financial_periods(date: Date, lookback: PositiveInteger) -> FinancialPeriods:
     """
-    Creates financial periods for the given date with ``lookback`` number of years.
+    Create financial periods for the given date with ``lookback`` number of years.
 
     :param date: Date to create financial periods for.
     :param lookback: A positive integer describing the number of years to go back.
@@ -471,7 +471,7 @@ def make_financial_periods(date: Date, lookback: PositiveInteger) -> FinancialPe
 
 def get_now(**kwargs: int) -> DateTime:
     """
-    Returns the current date/time with replacements if provided.
+    Return the current date/time with replacements if provided.
 
     >>> get_now(year=1981, month=8, day=27, hour=18, minute=19, second=20, microsecond=1)
     datetime.datetime(1981, 8, 27, 18, 19, 20, 1)
@@ -481,7 +481,7 @@ def get_now(**kwargs: int) -> DateTime:
 
 def get_today(**kwargs: int) -> Date:
     """
-    Returns the current date with replacements if provided.
+    Return the current date with replacements if provided.
 
     >>> get_today(year=1981, month=8, day=27)
     datetime.date(1981, 8, 27)
@@ -491,7 +491,7 @@ def get_today(**kwargs: int) -> Date:
 
 def get_yesterday(x: Date | None = None) -> Date:
     """
-    Returns yesterday as of given (optional) date.
+    Return yesterday as of given (optional) date.
 
     >>> get_yesterday() == get_today() - TimeDelta(days=1)
     True
@@ -503,7 +503,7 @@ def get_yesterday(x: Date | None = None) -> Date:
 
 def get_tomorrow(x: Date | None = None) -> Date:
     """
-    Returns tomorrow as of given (optional) date.
+    Return tomorrow as of given (optional) date.
 
     >>> get_tomorrow() == get_today() + TimeDelta(days=1)
     True
@@ -515,7 +515,7 @@ def get_tomorrow(x: Date | None = None) -> Date:
 
 def get_prev_weekday(x: Date | None = None) -> Date:
     """
-    Returns the previous week day as of given (optional) date.
+    Return the previous week day as of given (optional) date.
 
     :param x: Optional date in time.
     :return: Previous business day.
@@ -547,7 +547,7 @@ def get_prev_weekday(x: Date | None = None) -> Date:
 
 def get_prev_year_end(x: Date | None = None, years: PositiveInteger = _POS_INT_1) -> Date:
     """
-    Returns the year end of the previous year as of given (optional) date.
+    Return the year end of the previous year as of given (optional) date.
 
     >>> get_prev_year_end() == Date(get_today().year - 1, 12, 31)
     True
@@ -563,7 +563,7 @@ def get_prev_year_end(x: Date | None = None, years: PositiveInteger = _POS_INT_1
 
 def get_year_start(x: Date | None = None) -> Date:
     """
-    Returns the start of the year as of the given date.
+    Return the start of the year as of the given date.
 
     >>> get_year_start(Date(2017, 1, 1))
     datetime.date(2017, 1, 1)
@@ -577,7 +577,7 @@ def get_year_start(x: Date | None = None) -> Date:
 
 def get_year_end(x: Date | None = None) -> Date:
     """
-    Returns the start of the year as of the given date.
+    Return the start of the year as of the given date.
 
     >>> get_year_end(Date(2017, 1, 1))
     datetime.date(2017, 12, 31)
@@ -591,7 +591,7 @@ def get_year_end(x: Date | None = None) -> Date:
 
 def get_year_half_start(x: Date | None = None) -> Date:
     """
-    Returns the half year start as of the given date.
+    Return the half year start as of the given date.
 
     >>> get_year_half_start(Date(2017, 1, 1))
     datetime.date(2017, 1, 1)
@@ -612,7 +612,7 @@ def get_year_half_start(x: Date | None = None) -> Date:
 
 def get_year_half_end(x: Date | None = None) -> Date:
     """
-    Returns the half year end as of the given date.
+    Return the half year end as of the given date.
 
     >>> get_year_half_end(Date(2017, 1, 1))
     datetime.date(2017, 6, 30)
@@ -632,7 +632,7 @@ def get_year_half_end(x: Date | None = None) -> Date:
 
 def get_quarter_start(x: Date | None = None) -> Date:
     """
-    Returns the quarter start as of the given date.
+    Return the quarter start as of the given date.
 
     >>> get_quarter_start(Date(2017, 1, 1))
     datetime.date(2017, 1, 1)
@@ -653,7 +653,7 @@ def get_quarter_start(x: Date | None = None) -> Date:
 
 def get_quarter_end(x: Date | None = None) -> Date:
     """
-    Returns the quarter end as of the given date.
+    Return the quarter end as of the given date.
 
     >>> get_quarter_end(Date(2017, 1, 1))
     datetime.date(2017, 3, 31)
@@ -677,7 +677,7 @@ def get_quarter_end(x: Date | None = None) -> Date:
 
 def get_month_start(x: Date | None = None) -> Date:
     """
-    Returns the start of the month as of the given date.
+    Return the start of the month as of the given date.
 
     >>> get_month_start(Date(2017, 2, 1))
     datetime.date(2017, 2, 1)
@@ -691,7 +691,7 @@ def get_month_start(x: Date | None = None) -> Date:
 
 def get_month_end(x: Date | None = None) -> Date:
     """
-    Returns the end of the month as of the given date.
+    Return the end of the month as of the given date.
 
     >>> get_month_end(Date(2017, 1, 1))
     datetime.date(2017, 1, 31)
@@ -709,7 +709,7 @@ def get_month_end(x: Date | None = None) -> Date:
 
 def get_week_start(x: Date | None = None) -> Date:
     """
-    Returns the start of the week as of the given date.
+    Return the start of the week as of the given date.
 
     >>> get_week_start(Date(2017, 1, 15))
     datetime.date(2017, 1, 9)
@@ -724,7 +724,7 @@ def get_week_start(x: Date | None = None) -> Date:
 
 def get_week_end(x: Date | None = None) -> Date:
     """
-    Returns the end of the week as of the given date.
+    Return the end of the week as of the given date.
 
     >>> get_week_end(Date(2017, 1, 15))
     datetime.date(2017, 1, 15)
@@ -749,7 +749,7 @@ PeriodStarts = dict[
 
 def get_period_starts(x: Date | None = None) -> PeriodStarts:
     """
-    Returns important dates as of the given date.
+    Return important dates as of the given date.
 
     >>> get_period_starts(Date(2018, 8, 19))["year_start"]
     datetime.date(2018, 1, 1)
@@ -779,7 +779,7 @@ def get_period_starts(x: Date | None = None) -> PeriodStarts:
 
 def get_quarter_end_stream(x: Date | None = None) -> Iterator[Date]:
     """
-    Returns a descending stream of quarter end dates.
+    Return a descending stream of quarter end dates.
 
     >>> from itertools import islice
     >>> list(islice(get_quarter_end_stream(Date(2018, 8, 12)), 3))
@@ -802,7 +802,7 @@ def get_quarter_end_stream(x: Date | None = None) -> Iterator[Date]:
 
 def ensure_datetime(value: Date | DateTime | str, **kwargs: int) -> DateTime:
     """
-    Attempts to convert the value to a `datetime.datetime` instance.
+    Attempt to convert the value to a `datetime.datetime` instance.
 
     Date/time fields are replaced by `kwargs` if given.
 
@@ -854,7 +854,7 @@ def ensure_datetime(value: Date | DateTime | str, **kwargs: int) -> DateTime:
 
 def ensure_date(value: Date | DateTime | str, **kwargs: int) -> Date:
     """
-    Attempts to convert the value to a `datetime.date` instance with the date fields replaced by `kwargs` if given.
+    Attempt to convert the value to a `datetime.date` instance with the date fields replaced by `kwargs` if given.
 
     >>> ensure_date(DateTime(2015, 10, 10))
     datetime.date(2015, 10, 10)

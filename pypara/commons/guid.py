@@ -11,7 +11,7 @@ Guid = NewType("Guid", str)
 
 def makeguid() -> Guid:
     """
-    Creates a new :py:class:`Guid`.
+    Create a new :py:class:`Guid`.
 
     :return: :py:class:`Guid` instance.
 

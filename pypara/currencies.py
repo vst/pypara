@@ -24,7 +24,7 @@ class CurrencyLookupError(LookupError):
     """
 
     def __init__(self, code: str) -> None:
-        """Initializes a currency lookup error."""
+        """Initialize a currency lookup error."""
         ## Keep the code:
         self.code = code
 
@@ -115,11 +115,11 @@ class Currency:
     hashcache: int
 
     def __eq__(self, other: object) -> bool:
-        """Checks if the `self` and `other` are same currencies."""
+        """Check if the `self` and `other` are same currencies."""
         return isinstance(other, Currency) and self.hashcache == other.hashcache
 
     def __hash__(self) -> int:
-        """Returns the pre-computed and cached hash."""
+        """Return the pre-computed and cached hash."""
         return self.hashcache
 
     def quantize(self, qty: Decimal) -> Decimal:
@@ -136,7 +136,7 @@ class Currency:
 
     @classmethod
     def of(cls, code: str, name: str, decimals: int, ctype: CurrencyType) -> "Currency":
-        """Attempts to create a currency instance and returns it."""
+        """Attempt to create a currency instance and return it."""
         ## Check the code:
         ProgrammingError.passert(isinstance(code, str), "Currency code must be a string")
         ProgrammingError.passert(code.isalpha(), "Currency code must contain only alphabetic characters")
@@ -201,7 +201,7 @@ class CurrencyRegistry:
     __instance: "CurrencyRegistry" = None  # type: ignore[assignment]
 
     def __new__(cls) -> "CurrencyRegistry":
-        """Creates the singleton instance, or returns the existing one."""
+        """Create the singleton instance, or return the existing one."""
         ## Do we have the singleton instance?
         if CurrencyRegistry.__instance is None:
             ## Nope, not yet. Create one:
@@ -211,7 +211,7 @@ class CurrencyRegistry:
         return CurrencyRegistry.__instance
 
     def __init__(self) -> None:
-        """Initializes the currency registry."""
+        """Initialize the currency registry."""
         ## Initialize the master registry container.
         self.__registry: dict[str, Currency] = OrderedDict([])
 
@@ -236,7 +236,7 @@ class CurrencyRegistry:
         return self.__register
 
     def __exit__(self, exc_type: type[Exception] | None, exc_value: str | None, tracebackx: Any) -> None:
-        """Exits the registry population context and performs some finalization tasks."""
+        """Exit the registry population context and perform some finalization tasks."""
         ## Re-sort the registry:
         self.__registry = OrderedDict([(c.code, c) for c in sorted(self.__registry.values(), key=lambda x: x.code)])
 
@@ -254,7 +254,7 @@ class CurrencyRegistry:
 
     def __register(self, currency: Currency) -> None:
         """
-        Attempts to add the currency to the registry.
+        Attempt to add the currency to the registry.
 
         >>> with Currencies as register:
         ...     register(Currency.of("AED", "UAE Dirham", 2, CurrencyType.MONEY))
@@ -277,16 +277,16 @@ class CurrencyRegistry:
         self.__registry[currency.code] = currency
 
     def __len__(self) -> int:
-        """Returns the number of registered currencies."""
+        """Return the number of registered currencies."""
         return len(self.__registry)
 
     def __contains__(self, code: str) -> bool:
-        """Checks if a given currency code is available."""
+        """Check if a given currency code is available."""
         return code in self.__registry
 
     def __getitem__(self, code: str) -> Currency:
         """
-        Returns the currency identified by the code or raises lookup error.
+        Return the currency identified by the code or raise lookup error.
 
         >>> Currencies["USD"].code
         'USD'
@@ -301,12 +301,12 @@ class CurrencyRegistry:
             raise CurrencyLookupError(code) from exc
 
     def has(self, code: str) -> bool:
-        """Indicates if the code is a valid currency code."""
+        """Indicate if the code is a valid currency code."""
         return code in self.__registry
 
     def get(self, code: str, default: Currency | None = None) -> Currency | None:
         """
-        Returns the currency for the given code.
+        Return the currency for the given code.
 
         Note that if the code is not a valid currency code, a currency lookup error is raised.
         """
