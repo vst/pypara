@@ -1,36 +1,35 @@
-"""
-This module provides common numeric type definitions, constants and functions.
-"""
+"""This module provides common numeric type definitions, constants and functions."""
 
 __all__ = [
-    "Amount",
     "CENT",
-    "DecimalLike",
     "HUNDRED",
-    "isum",
-    "make_quantizer",
+    "ONE",
+    "ZERO",
+    "Amount",
+    "DecimalLike",
     "MaxPrecision",
     "MaxPrecisionQuantizer",
     "NaturalNumber",
     "Numeric",
-    "ONE",
     "PositiveInteger",
     "Quantity",
-    "quantize12",
-    "quantize2",
-    "quantize4",
-    "quantize8",
-    "Quantizer12",
     "Quantizer2",
     "Quantizer4",
     "Quantizer8",
+    "Quantizer12",
+    "isum",
+    "make_quantizer",
+    "quantize2",
+    "quantize4",
+    "quantize8",
+    "quantize12",
     "sign",
-    "ZERO",
 ]
 
 import sys
+from collections.abc import Callable, Iterable
 from decimal import Decimal
-from typing import Callable, Iterable, NewType, Optional, TypeVar, cast
+from typing import NewType, TypeVar, cast
 
 
 class NaturalNumber(int):
@@ -42,13 +41,13 @@ class NaturalNumber(int):
 
     def __new__(cls, value: int) -> "NaturalNumber":
         """
-        Attempts to create a new instance.
+        Attempt to create a new instance.
 
         :param value: A non-negative integer.
         :raises AssertionError: If ``value`` is not a non-negative integer.
         """
         assert value >= 0
-        return int(value)  # type: ignore
+        return int(value)  # type: ignore[return-value]
 
 
 class PositiveInteger(int):
@@ -60,13 +59,13 @@ class PositiveInteger(int):
 
     def __new__(cls, value: int) -> "PositiveInteger":
         """
-        Attempts to create a new instance.
+        Attempt to create a new instance.
 
         :param value: A positive integer.
         :raises AssertionError: If ``value`` is not a positive integer.
         """
         assert value > 0
-        return int(value)  # type: ignore
+        return int(value)  # type: ignore[return-value]
 
 
 #: Defines a new-type for non-negative (absolute, unsigned)
@@ -89,29 +88,25 @@ Numeric = TypeVar("Numeric", int, float, Decimal, Amount, Quantity)
 DecimalLike = TypeVar("DecimalLike", bound=Decimal)
 
 #: Defines the constant for :py:class:`decimal.Decimal` value ``0``.
-ZERO = Decimal("0")
+ZERO = Decimal(0)
 
 #: Defines the constant for :py:class:`decimal.Decimal` value ``0.01``.
 CENT = Decimal("0.01")
 
 #: Defines the constant for :py:class:`decimal.Decimal` value ``1``.
-ONE = Decimal("1")
+ONE = Decimal(1)
 
 #: Defines the constant for :py:class:`decimal.Decimal` value ``100``.
-HUNDRED = Decimal("100")
+HUNDRED = Decimal(100)
 
 
 def make_quantizer(precision: int) -> Decimal:
-    """
-    Creates a quantifier as per the given precision.
-    """
+    """Create a quantifier as per the given precision."""
     return Decimal(f"0.{''.join(['0' * precision])}")
 
 
 def make_quantize_func(quantizer: Decimal) -> Callable[[Decimal], Decimal]:
-    """
-    Creates a quantize function with the given quantizer.
-    """
+    """Create a quantize function with the given quantizer."""
     return lambda x: x.quantize(quantizer)
 
 
@@ -177,10 +172,11 @@ Decimal('2E-12')
 """
 
 
-def isum(xs: Iterable[DecimalLike], start: Optional[DecimalLike] = None) -> DecimalLike:
+def isum(xs: Iterable[DecimalLike], start: DecimalLike | None = None) -> DecimalLike:
     """
-    Computes the sum of an iterable of :py:class:`DecimalLike` values such as :py:class:`Amount` or
-    :py:class:`Quantity` including :py:class:`Decimal` itself.
+    Compute the sum of an iterable of :py:class:`DecimalLike` values.
+
+    Such values are of type :py:class:`Amount` or :py:class:`Quantity`, or :py:class:`Decimal` itself.
 
     The return type is the same as the input element type. The base condition is :py:const:`ZERO` of
     :py:class:`decimal.Decimal` type but cast to the type variable if required.
@@ -198,12 +194,12 @@ def isum(xs: Iterable[DecimalLike], start: Optional[DecimalLike] = None) -> Deci
     >>> isum([Quantity(ONE), Quantity(ONE)], Quantity(ONE))  # Return value is of type `Quantity` during type-checking.
     Decimal('3')
     """
-    return sum(xs, start or cast(DecimalLike, ZERO))
+    return sum(xs, start or cast("DecimalLike", ZERO))
 
 
 def sign(x: Numeric) -> int:
     """
-    Defines a sign predicate for numeric values (ints, floats and Decimals).
+    Define a sign predicate for numeric values (ints, floats and Decimals).
 
     :param number: A number.
     :return: The sign of the given number.
@@ -230,7 +226,7 @@ def sign(x: Numeric) -> int:
 
 def normalize(value: Decimal) -> Decimal:
     """
-    Normalizes a given decimal value.
+    Normalize a given decimal value.
 
     :param value: The decimal value to be normalized.
     :return: The normalized decimal value.
@@ -241,9 +237,9 @@ def normalize(value: Decimal) -> Decimal:
     return value.quantize(ONE) if value == value.to_integral() else value.normalize()
 
 
-def weirdiv(dividend: Optional[Decimal], divisor: Optional[Decimal]) -> Decimal:
+def weirdiv(dividend: Decimal | None, divisor: Decimal | None) -> Decimal:
     """
-    Provides a division for weirdos.
+    Provide a division for weirdos.
 
     Essentially, we are using this function at such call-sites where we don't have control over the incoming data, and
     lazy enough to bother doing it there.
@@ -260,7 +256,7 @@ def weirdiv(dividend: Optional[Decimal], divisor: Optional[Decimal]) -> Decimal:
     Decimal('0')
     >>> weirdiv(Decimal(0), None)
     Decimal('0')
-    >>> weirdiv(Decimal(1), None) > 10 ** 10
+    >>> weirdiv(Decimal(1), None) > 10**10
     True
     >>> weirdiv(Decimal(9), Decimal(3))
     Decimal('3')

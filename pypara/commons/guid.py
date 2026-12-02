@@ -1,6 +1,4 @@
-"""
-This module defines type definitions and functions for various purposes.
-"""
+"""This module defines type definitions and functions for various purposes."""
 
 __all__ = ["Guid", "makeguid"]
 
@@ -13,7 +11,7 @@ Guid = NewType("Guid", str)
 
 def makeguid() -> Guid:
     """
-    Creates a new :py:class:`Guid`.
+    Create a new :py:class:`Guid`.
 
     :return: :py:class:`Guid` instance.
 

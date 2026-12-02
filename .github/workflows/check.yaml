@@ -1,0 +1,49 @@
+name: "Check"
+
+on: # yamllint disable-line rule:truthy
+  pull_request:
+  push:
+    branches:
+      - "main"
+  workflow_dispatch:
+
+permissions:
+  contents: "read"
+
+jobs:
+  check:
+    name: "Check (${{ matrix.devshell }})"
+    runs-on: "ubuntu-latest"
+
+    strategy:
+      fail-fast: false
+      matrix:
+        devshell:
+          - "default" ## Python 3.13
+          - "py314" ## Python 3.14
+
+    steps:
+      - name: "Checkout Codebase"
+        uses: "actions/checkout@v7"
+
+      - name: "Install Nix"
+        uses: "DeterminateSystems/nix-installer-action@v22"
+
+      - name: "Run Checks"
+        run: |
+          nix develop ".#${{ matrix.devshell }}" --command just check
+
+  build:
+    name: "Build"
+    runs-on: "ubuntu-latest"
+
+    steps:
+      - name: "Checkout Codebase"
+        uses: "actions/checkout@v7"
+
+      - name: "Install Nix"
+        uses: "DeterminateSystems/nix-installer-action@v22"
+
+      - name: "Build and Test Packages"
+        run: |
+          nix flake check

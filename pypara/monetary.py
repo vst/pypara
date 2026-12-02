@@ -1,7 +1,4 @@
-"""
-This module provides definitions and functionality related to encoding monetary
-values and operating on them.
-"""
+"""This module provides definitions and functionality related to encoding monetary values and operating on them."""
 
 __all__ = [
     "IncompatibleCurrencyError",
@@ -17,8 +14,9 @@ __all__ = [
 ]
 
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from decimal import Decimal, DivisionByZero, InvalidOperation
-from typing import TYPE_CHECKING, Any, Callable, NamedTuple, Optional, TypeVar, Union, overload
+from typing import Any, NamedTuple, TypeGuard, TypeVar, Union, overload
 
 from .commons.errors import ProgrammingError
 from .commons.numbers import ZERO, Numeric
@@ -26,25 +24,12 @@ from .commons.zeitgeist import Date
 from .currencies import Currency
 from .exchange import FXRateLookupError, FXRateService
 
-if TYPE_CHECKING:
-    from typing_extensions import TypeGuard
-else:
-    try:
-        from typing import TypeGuard
-    except ImportError:
-        from typing_extensions import TypeGuard
-
 
 class IncompatibleCurrencyError(ValueError):
-    """
-    Provides an exception indicating that there is an attempt for performing
-    monetary operations with incompatible currencies.
-    """
+    """Indicates an attempt to perform monetary operations with incompatible currencies."""
 
     def __init__(self, ccy1: Currency, ccy2: Currency, operation: str = "<Unspecified>") -> None:
-        """
-        Initializes an incompatible currency error message.
-        """
+        """Initialize an incompatible currency error message."""
         ## Keep slots:
         self.ccy1 = ccy1
         self.ccy2 = ccy2
@@ -55,19 +40,14 @@ class IncompatibleCurrencyError(ValueError):
 
 
 class MonetaryOperationException(TypeError):
-    """
-    Provides an exception that a certain monetary operation can not be carried
-    on.
-    """
+    """Provides an exception that a certain monetary operation can not be carried on."""
 
 
 _T = TypeVar("_T")
 
 
 class Money(ABC):
-    """
-    Provides an abstract money model and its semantics.
-    """
+    """Provides an abstract money model and its semantics."""
 
     ## No need for slots.
     __slots__ = ()
@@ -79,7 +59,7 @@ class Money(ABC):
         Indicates that the money is a *defined* monetary value.
 
         >>> from pypara.currencies import Currencies
-        >>> Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1)).defined
+        >>> Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1)).defined
         True
         >>> Money.na().defined
         False
@@ -92,7 +72,7 @@ class Money(ABC):
         Indicates that the money is a *undefined* monetary value.
 
         >>> from pypara.currencies import Currencies
-        >>> Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1)).undefined
+        >>> Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1)).undefined
         False
         >>> Money.na().undefined
         True
@@ -101,7 +81,7 @@ class Money(ABC):
     @abstractmethod
     def is_equal(self, other: Any) -> bool:
         """
-        Checks the equality of two money objects.
+        Check the equality of two money objects.
 
         In particular:
 
@@ -112,7 +92,7 @@ class Money(ABC):
     @abstractmethod
     def as_boolean(self) -> bool:
         """
-        Returns the logical representation of the money object.
+        Return the logical representation of the money object.
 
         In particular:
 
@@ -122,48 +102,32 @@ class Money(ABC):
 
     @abstractmethod
     def as_float(self) -> float:
-        """
-        Returns the quantity as a ``float`` if *defined*, raises
-        :class:`MonetaryOperationException` otherwise.
-        """
+        """Return the quantity as a ``float`` if *defined*, raise :class:`MonetaryOperationException` otherwise."""
 
     @abstractmethod
     def as_integer(self) -> int:
-        """
-        Returns the quantity as an ``int`` if *defined*, raises
-        :class:`MonetaryOperationException` otherwise.
-        """
+        """Return the quantity as an ``int`` if *defined*, raise :class:`MonetaryOperationException` otherwise."""
 
     @abstractmethod
     def abs(self) -> "Money":
-        """
-        Returns the absolute money if *defined*, itself otherwise.
-        """
+        """Return the absolute money if *defined*, itself otherwise."""
 
     @abstractmethod
     def negative(self) -> "Money":
-        """
-        Negates the quantity of the monetary value if *defined*, itself
-        otherwise.
-        """
+        """Negates the quantity of the monetary value if *defined*, itself otherwise."""
 
     @abstractmethod
     def positive(self) -> "Money":
-        """
-        Returns same monetary value if *defined*, itself otherwise.
-        """
+        """Return same monetary value if *defined*, itself otherwise."""
 
     @abstractmethod
     def round(self, ndigits: int = 0) -> "Money":
-        """
-        Rounds the quantity of the monetary value to ``ndigits`` by using
-        ``HALF_EVEN`` method if *defined*, itself otherwise.
-        """
+        """Round the quantity to ``ndigits`` by using ``HALF_EVEN`` method if *defined*, return itself otherwise."""
 
     @abstractmethod
     def add(self, other: "Money") -> "Money":
         """
-        Performs monetary addition on the money object and the given ``other`` money object.
+        Perform monetary addition on the money object and the given ``other`` money object.
 
         Note that:
 
@@ -175,7 +139,7 @@ class Money(ABC):
     @abstractmethod
     def scalar_add(self, other: Numeric) -> "Money":
         """
-        Performs scalar addition on the quantity of the money.
+        Perform scalar addition on the quantity of the money.
 
         Note that undefined money object is returned as is.
         """
@@ -183,8 +147,7 @@ class Money(ABC):
     @abstractmethod
     def subtract(self, other: "Money") -> "Money":
         """
-        Performs monetary subtraction on the money object and the given
-        ``other`` money object.
+        Perform monetary subtraction on the money object and the given ``other`` money object.
 
         Note that:
 
@@ -198,7 +161,7 @@ class Money(ABC):
     @abstractmethod
     def scalar_subtract(self, other: Numeric) -> "Money":
         """
-        Performs scalar subtraction on the quantity of the money.
+        Perform scalar subtraction on the quantity of the money.
 
         Note that undefined money object is returned as is.
         """
@@ -206,7 +169,7 @@ class Money(ABC):
     @abstractmethod
     def multiply(self, other: Numeric) -> "Money":
         """
-        Performs scalar multiplication.
+        Perform scalar multiplication.
 
         Note that undefined money object is returned as is.
         """
@@ -214,8 +177,7 @@ class Money(ABC):
     @abstractmethod
     def divide(self, other: Numeric) -> "Money":
         """
-        Performs ordinary division on the money object if *defined*, itself
-        otherwise.
+        Perform ordinary division on the money object if *defined*, itself otherwise.
 
         Note that division by zero yields an undefined money object.
         """
@@ -223,8 +185,7 @@ class Money(ABC):
     @abstractmethod
     def floor_divide(self, other: Numeric) -> "Money":
         """
-        Performs floor division on the money object if *defined*, itself
-        otherwise.
+        Perform floor division on the money object if *defined*, itself otherwise.
 
         Note that division by zero yields an undefined money object.
         """
@@ -232,7 +193,7 @@ class Money(ABC):
     @abstractmethod
     def lt(self, other: "Money") -> bool:
         """
-        Applies "less than" comparison against ``other`` money.
+        Apply "less than" comparison against ``other`` money.
 
         Note that:
 
@@ -245,7 +206,7 @@ class Money(ABC):
     @abstractmethod
     def lte(self, other: "Money") -> bool:
         """
-        Applies "less than or equal to" comparison against ``other`` money.
+        Apply "less than or equal to" comparison against ``other`` money.
 
         Note that:
 
@@ -258,7 +219,7 @@ class Money(ABC):
     @abstractmethod
     def gt(self, other: "Money") -> bool:
         """
-        Applies "greater than" comparison against ``other`` money.
+        Apply "greater than" comparison against ``other`` money.
 
         Note that:
 
@@ -272,7 +233,7 @@ class Money(ABC):
     @abstractmethod
     def gte(self, other: "Money") -> bool:
         """
-        Applies "greater than or equal to" comparison against ``other`` money.
+        Apply "greater than or equal to" comparison against ``other`` money.
 
         Note that:
 
@@ -287,13 +248,12 @@ class Money(ABC):
     @abstractmethod
     def or_else(self, e: Callable[[], "Money"]) -> "Money":
         """
-        Returns itself if the monetary value is defined, the value of the given
-        combinator otherwise.
+        Return itself if the monetary value is defined, the value of the given combinator otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> fallback = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
-        >>> somemoney = Money.of(Currencies["EUR"], Decimal('2'), Date(2019, 1, 2))
-        >>> nonemoney = Money.of(None, Decimal('1'), None)
+        >>> fallback = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
+        >>> somemoney = Money.of(Currencies["EUR"], Decimal("2"), Date(2019, 1, 2))
+        >>> nonemoney = Money.of(None, Decimal("1"), None)
         >>> somemoney.or_else(lambda: fallback) is somemoney
         True
         >>> nonemoney.or_else(lambda: fallback) is fallback
@@ -303,70 +263,58 @@ class Money(ABC):
     @abstractmethod
     def fmap(self, f: Callable[["SomeMoney"], "Money"]) -> "Money":
         """
-        Consumes a given function that consumes a defined monetary value and
-        applies to the value if defined, and returns its value, undefined
-        monetary value otherwise.
+        Apply the given function to the monetary value if *defined*, return undefined monetary value otherwise.
 
         >>> import datetime
         >>> from pypara.currencies import Currencies
-        >>> somemoney = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
-        >>> new = somemoney.fmap(lambda x: Money.of(x.ccy, x.qty + Decimal('1'), x.dov + datetime.timedelta(days=10)))
+        >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
+        >>> new = somemoney.fmap(lambda x: Money.of(x.ccy, x.qty + Decimal("1"), x.dov + datetime.timedelta(days=10)))
         >>> new.ccy.code
         'USD'
         >>> new.qty
         Decimal('2.00')
         >>> new.dov
         datetime.date(2019, 1, 11)
-        >>> nonemoney = Money.of(None, Decimal('1'), None)
-        >>> nonemoney.fmap(lambda sm: Money.of(sm.ccy, sm.qty + Decimal('1'), sm.dov)) is Money.na()
+        >>> nonemoney = Money.of(None, Decimal("1"), None)
+        >>> nonemoney.fmap(lambda sm: Money.of(sm.ccy, sm.qty + Decimal("1"), sm.dov)) is Money.na()
         True
         """
 
     @abstractmethod
     def dimap(self, f: Callable[["SomeMoney"], _T], e: Callable[[], _T]) -> _T:
         """
-        Consumes a given function that consumes a defined monetary value and
-        applies to the value if defined, and returns its value, the result of
-        the application of the given combinator otherwise.
+        Apply the given function to the monetary value if *defined*, call the given combinator otherwise.
+
+        The result of whichever is called is returned.
 
         >>> from pypara.currencies import Currencies
-        >>> somemoney = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> somemoney.dimap(lambda x: x.ccy.code, lambda: "EUR")
         'USD'
-        >>> nonemoney = Money.of(None, Decimal('1'), None)
+        >>> nonemoney = Money.of(None, Decimal("1"), None)
         >>> nonemoney.dimap(lambda x: x.ccy.code, lambda: "EUR")
         'EUR'
         """
 
     @abstractmethod
     def with_ccy(self, ccy: Currency) -> "Money":
-        """
-        Creates a new money object with the given currency if money is
-        *defined*, returns itself otherwise.
-        """
+        """Create a new money object with the given currency if money is *defined*, return itself otherwise."""
 
     @abstractmethod
     def with_qty(self, qty: Decimal) -> "Money":
-        """
-        Creates a new money object with the given quantity if money is
-        *defined*, returns itself otherwise.
-        """
+        """Create a new money object with the given quantity if money is *defined*, return itself otherwise."""
 
     @abstractmethod
     def with_dov(self, dov: Date) -> "Money":
-        """
-        Creates a new money object with the given value date if money is
-        *defined*, returns itself otherwise.
-        """
+        """Create a new money object with the given value date if money is *defined*, return itself otherwise."""
 
     @abstractmethod
     def ccy_or(self, default: Currency) -> Currency:
         """
-        Returns the ``ccy`` if the monetary value is *defined*, ``default``
-        otherwise.
+        Return the ``ccy`` if the monetary value is *defined*, ``default`` otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> somemoney = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> somemoney.ccy_or(Currencies["EUR"]).code
         'USD'
         >>> nonemoney = Money.of(Currencies["USD"], None, None)
@@ -375,13 +323,12 @@ class Money(ABC):
         """
 
     @abstractmethod
-    def ccy_or_none(self) -> Optional[Currency]:
+    def ccy_or_none(self) -> Currency | None:
         """
-        Returns the ``ccy`` if the monetary value is *defined*, ``None``
-        otherwise.
+        Return the ``ccy`` if the monetary value is *defined*, ``None`` otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> somemoney = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> somemoney.ccy_or_none().code
         'USD'
         >>> nonemoney = Money.of(Currencies["USD"], None, None)
@@ -392,13 +339,13 @@ class Money(ABC):
     @abstractmethod
     def qty_or(self, default: Decimal) -> Decimal:
         """
-        Returns the ``qty`` if the monetary value is *defined*, ``default`` otherwise.
+        Return the ``qty`` if the monetary value is *defined*, ``default`` otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> somemoney = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> somemoney.qty_or(Decimal(0))
         Decimal('1.00')
-        >>> nonemoney = Money.of(None, Decimal('1'), None)
+        >>> nonemoney = Money.of(None, Decimal("1"), None)
         >>> nonemoney.qty_or(Decimal(0))
         Decimal('0')
         """
@@ -406,45 +353,44 @@ class Money(ABC):
     @abstractmethod
     def qty_or_zero(self) -> Decimal:
         """
-        Returns the ``qty`` if the monetary value is *defined*, ``0`` otherwise.
+        Return the ``qty`` if the monetary value is *defined*, ``0`` otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> somemoney = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> somemoney.qty_or_zero()
         Decimal('1.00')
-        >>> nonemoney = Money.of(None, Decimal('1'), None)
+        >>> nonemoney = Money.of(None, Decimal("1"), None)
         >>> nonemoney.qty_or_zero()
         Decimal('0')
         """
 
     @abstractmethod
-    def qty_or_none(self) -> Optional[Decimal]:
+    def qty_or_none(self) -> Decimal | None:
         """
-        Returns the ``qty`` if the monetary value is *defined*, ``None`` otherwise.
+        Return the ``qty`` if the monetary value is *defined*, ``None`` otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> somemoney = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> somemoney.qty_or_none()
         Decimal('1.00')
-        >>> nonemoney = Money.of(None, Decimal('1'), None)
+        >>> nonemoney = Money.of(None, Decimal("1"), None)
         >>> nonemoney.qty_or_none() is None
         True
         """
 
     @abstractmethod
-    def qty_or_else(self, e: Callable[[], _T]) -> Union[Decimal, _T]:
+    def qty_or_else(self, e: Callable[[], _T]) -> Decimal | _T:
         """
-        Returns the ``qty`` if the monetary value is *defined*, the value of the
-        call of provided combinator otherwise.
+        Return the ``qty`` if the monetary value is *defined*, the value of the call of provided combinator otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> somemoney = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
-        >>> somemoney.qty_or_else(lambda: Decimal('42'))
+        >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
+        >>> somemoney.qty_or_else(lambda: Decimal("42"))
         Decimal('1.00')
         >>> somemoney.qty_or_else(lambda: True)
         Decimal('1.00')
-        >>> nonemoney = Money.of(None, Decimal('1'), None)
-        >>> nonemoney.qty_or_else(lambda: Decimal('42'))
+        >>> nonemoney = Money.of(None, Decimal("1"), None)
+        >>> nonemoney.qty_or_else(lambda: Decimal("42"))
         Decimal('42')
         >>> nonemoney.qty_or_else(lambda: False)
         False
@@ -453,26 +399,26 @@ class Money(ABC):
     @abstractmethod
     def qty_map(self, f: Callable[[Decimal], _T], e: Callable[[], _T]) -> _T:
         """
-        Applies the given function to the ``qty`` and returns the result if the
-        monetary value is *defined*, returns the value of the call of provided
-        combinator otherwise.
+        Apply the given function to the ``qty`` if *defined*, call the given combinator otherwise.
+
+        The result of whichever is called is returned.
 
         >>> from pypara.currencies import Currencies
-        >>> somemoney = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
-        >>> somemoney.qty_map(lambda x: x + Decimal('1'), lambda: Decimal('42'))
+        >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
+        >>> somemoney.qty_map(lambda x: x + Decimal("1"), lambda: Decimal("42"))
         Decimal('2.00')
-        >>> nonemoney = Money.of(None, Decimal('1'), None)
-        >>> nonemoney.qty_map(lambda x: x + Decimal('1'), lambda: Decimal('42'))
+        >>> nonemoney = Money.of(None, Decimal("1"), None)
+        >>> nonemoney.qty_map(lambda x: x + Decimal("1"), lambda: Decimal("42"))
         Decimal('42')
         """
 
     @abstractmethod
     def dov_or(self, default: Date) -> Date:
         """
-        Returns the ``dov`` if the monetary value is *defined*, ``default`` otherwise.
+        Return the ``dov`` if the monetary value is *defined*, ``default`` otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> somemoney = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> somemoney.dov_or(Date(2001, 1, 1))
         datetime.date(2019, 1, 1)
         >>> nonemoney = Money.of(None, None, Date(2019, 1, 1))
@@ -481,13 +427,12 @@ class Money(ABC):
         """
 
     @abstractmethod
-    def dov_or_none(self) -> Optional[Date]:
+    def dov_or_none(self) -> Date | None:
         """
-        Returns the ``dov`` if the monetary value is *defined*, ``None``
-        otherwise.
+        Return the ``dov`` if the monetary value is *defined*, ``None`` otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> somemoney = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> somemoney.dov_or_none()
         datetime.date(2019, 1, 1)
         >>> nonemoney = Money.of(None, None, Date(2019, 1, 1))
@@ -496,9 +441,9 @@ class Money(ABC):
         """
 
     @abstractmethod
-    def convert(self, to: Currency, asof: Optional[Date] = None, strict: bool = False) -> "Money":
+    def convert(self, to: Currency, asof: Date | None = None, strict: bool = False) -> "Money":
         """
-        Converts the monetary value from one currency to another.
+        Convert the monetary value from one currency to another.
 
         Raises :class:`FXRateLookupError` if no foreign exchange rate can be
         found for conversion.
@@ -526,7 +471,7 @@ class Money(ABC):
         >>> from pypara.currencies import Currencies
         >>> Money.is_none(Money.na())
         True
-        >>> Money.is_none(Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1)))
+        >>> Money.is_none(Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1)))
         False
         """
         return x.undefined
@@ -539,16 +484,14 @@ class Money(ABC):
         >>> from pypara.currencies import Currencies
         >>> Money.is_some(Money.na())
         False
-        >>> Money.is_some(Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1)))
+        >>> Money.is_some(Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1)))
         True
         """
         return x.defined
 
     @classmethod
-    def of(cls, ccy: Optional[Currency], qty: Optional[Decimal], dov: Optional[Date]) -> "Money":
-        """
-        Provides a factory method to create a new money object in a safe manner.
-        """
+    def of(cls, ccy: Currency | None, qty: Decimal | None, dov: Date | None) -> "Money":
+        """Provide a factory method to create a new money object in a safe manner."""
         if qty is None or ccy is None or dov is None:
             return NoMoney
         return SomeMoney(ccy, ccy.quantize(qty), dov)
@@ -556,94 +499,71 @@ class Money(ABC):
     @property
     @abstractmethod
     def price(self) -> "Price":
-        """
-        Returns the price representation of the money object.
-        """
+        """Returns the price representation of the money object."""
 
     @abstractmethod
-    def __bool__(self) -> bool:
-        ...
+    def __bool__(self) -> bool: ...
 
     @abstractmethod
-    def __eq__(self, other: Any) -> bool:
-        ...
+    def __eq__(self, other: object) -> bool: ...
 
     @abstractmethod
-    def __abs__(self) -> "Money":
-        ...
+    def __abs__(self) -> "Money": ...
 
     @abstractmethod
-    def __float__(self) -> float:
-        ...
+    def __float__(self) -> float: ...
 
     @abstractmethod
-    def __int__(self) -> int:
-        ...
+    def __int__(self) -> int: ...
 
     @overload
-    def __round__(self) -> int:
-        ...
+    def __round__(self) -> int: ...
 
     @overload
-    def __round__(self, ndigits: None) -> int:
-        ...
+    def __round__(self, ndigits: None) -> int: ...
 
     @overload
-    def __round__(self, ndigits: int) -> "Money":
-        ...
+    def __round__(self, ndigits: int) -> "Money": ...
 
-    def __round__(self, ndigits: Optional[int] = 0) -> Union["Money", int]:
+    def __round__(self, ndigits: int | None = 0) -> Union["Money", int]:
         return self.round(ndigits or 0)
 
     @abstractmethod
-    def __neg__(self) -> "Money":
-        ...
+    def __neg__(self) -> "Money": ...
 
     @abstractmethod
-    def __pos__(self) -> "Money":
-        ...
+    def __pos__(self) -> "Money": ...
 
     @abstractmethod
-    def __add__(self, other: "Money") -> "Money":
-        ...
+    def __add__(self, other: "Money") -> "Money": ...
 
     @abstractmethod
-    def __sub__(self, other: "Money") -> "Money":
-        ...
+    def __sub__(self, other: "Money") -> "Money": ...
 
     @abstractmethod
-    def __mul__(self, other: Numeric) -> "Money":
-        ...
+    def __mul__(self, other: Numeric) -> "Money": ...
 
     @abstractmethod
-    def __truediv__(self, other: Numeric) -> "Money":
-        ...
+    def __truediv__(self, other: Numeric) -> "Money": ...
 
     @abstractmethod
-    def __floordiv__(self, other: Numeric) -> "Money":
-        ...
+    def __floordiv__(self, other: Numeric) -> "Money": ...
 
     @abstractmethod
-    def __lt__(self, other: "Money") -> bool:
-        ...
+    def __lt__(self, other: "Money") -> bool: ...
 
     @abstractmethod
-    def __le__(self, other: "Money") -> bool:
-        ...
+    def __le__(self, other: "Money") -> bool: ...
 
     @abstractmethod
-    def __gt__(self, other: "Money") -> bool:
-        ...
+    def __gt__(self, other: "Money") -> bool: ...
 
     @abstractmethod
-    def __ge__(self, other: "Money") -> bool:
-        ...
+    def __ge__(self, other: "Money") -> bool: ...
 
 
 class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decimal), ("dov", Date)])):
-    """
-    Provides a *defined* money object model.
-    """
+    """Provides a *defined* money object model."""
 
     __slots__ = ()
 
@@ -682,7 +602,7 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
     def round(self, ndigits: int = 0) -> "Money":
         c, q, d = self
         dec = c.decimals
-        return SomeMoney(c, q.__round__(ndigits if ndigits < dec else dec), d)
+        return SomeMoney(c, q.__round__(min(dec, ndigits)), d)
 
     def add(self, other: "Money") -> "Money":
         if other.undefined:
@@ -695,12 +615,12 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
         q2: Decimal
         d2: Date
         c1, q1, d1 = self
-        c2, q2, d2 = other  # type: ignore
+        c2, q2, d2 = other  # type: ignore[misc]
 
         if c1 != c2:
             raise IncompatibleCurrencyError(ccy1=c1, ccy2=c2, operation="addition")
 
-        return SomeMoney(c1, q1 + q2, d1 if d1 > d2 else d2)
+        return SomeMoney(c1, q1 + q2, max(d2, d1))
 
     def scalar_add(self, other: Numeric) -> "Money":
         ## TODO: **try** not casting other to Decimal.
@@ -718,12 +638,12 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
         q2: Decimal
         d2: Date
         c1, q1, d1 = self
-        c2, q2, d2 = other  # type: ignore
+        c2, q2, d2 = other  # type: ignore[misc]
 
         if c1 != c2:
             raise IncompatibleCurrencyError(ccy1=c1, ccy2=c2, operation="subtraction")
 
-        return SomeMoney(c1, q1 - q2, d1 if d1 > d2 else d2)
+        return SomeMoney(c1, q1 - q2, max(d2, d1))
 
     def scalar_subtract(self, other: Numeric) -> "Money":
         ## TODO: **try** not casting other to Decimal.
@@ -754,28 +674,28 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
     def lt(self, other: "Money") -> bool:
         if not isinstance(other, SomeMoney):
             return False
-        elif self.ccy != other.ccy:
+        if self.ccy != other.ccy:
             raise IncompatibleCurrencyError(ccy1=self.ccy, ccy2=other.ccy, operation="< comparison")
         return self.qty < other.qty
 
     def lte(self, other: "Money") -> bool:
         if not isinstance(other, SomeMoney):
             return False
-        elif self.ccy != other.ccy:
+        if self.ccy != other.ccy:
             raise IncompatibleCurrencyError(ccy1=self.ccy, ccy2=other.ccy, operation="<= comparison")
         return self.qty <= other.qty
 
     def gt(self, other: "Money") -> bool:
         if not isinstance(other, SomeMoney):
             return True
-        elif self.ccy != other.ccy:
+        if self.ccy != other.ccy:
             raise IncompatibleCurrencyError(ccy1=self.ccy, ccy2=other.ccy, operation="> comparison")
         return self.qty > other.qty
 
     def gte(self, other: "Money") -> bool:
         if not isinstance(other, SomeMoney):
             return True
-        elif self.ccy != other.ccy:
+        if self.ccy != other.ccy:
             raise IncompatibleCurrencyError(ccy1=self.ccy, ccy2=other.ccy, operation=">= comparison")
         return self.qty >= other.qty
 
@@ -792,7 +712,7 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
         return SomeMoney(ccy, self[1], self[2])
 
     def with_qty(self, qty: Decimal) -> "Money":
-        c, q, d = self
+        c, _q, d = self
         return SomeMoney(c, qty.quantize(c.quantizer), d)
 
     def with_dov(self, dov: Date) -> "Money":
@@ -801,7 +721,7 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
     def ccy_or(self, default: Currency) -> Currency:
         return self[0]
 
-    def ccy_or_none(self) -> Optional[Currency]:
+    def ccy_or_none(self) -> Currency | None:
         return self[0]
 
     def qty_or(self, default: Decimal) -> Decimal:
@@ -810,10 +730,10 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
     def qty_or_zero(self) -> Decimal:
         return self[1]
 
-    def qty_or_none(self) -> Optional[Decimal]:
+    def qty_or_none(self) -> Decimal | None:
         return self[1]
 
-    def qty_or_else(self, e: Callable[[], _T]) -> Union[Decimal, _T]:
+    def qty_or_else(self, e: Callable[[], _T]) -> Decimal | _T:
         return self[1]
 
     def qty_map(self, f: Callable[[Decimal], _T], e: Callable[[], _T]) -> _T:
@@ -822,10 +742,10 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
     def dov_or(self, default: Date) -> Date:
         return self[2]
 
-    def dov_or_none(self) -> Optional[Date]:
+    def dov_or_none(self) -> Date | None:
         return self[2]
 
-    def convert(self, to: Currency, asof: Optional[Date] = None, strict: bool = False) -> "Money":
+    def convert(self, to: Currency, asof: Date | None = None, strict: bool = False) -> "Money":
         ## Get slots:
         ccy, qty, dov = self
 
@@ -834,12 +754,12 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
 
         ## Attempt to get the FX rate:
         try:
-            rate = FXRateService.default.query(ccy, to, asof, strict)  # type: ignore
+            rate = FXRateService.default.query(ccy, to, asof, strict)  # type: ignore[union-attr]
         except AttributeError as exc:
             if FXRateService.default is None:
-                raise ProgrammingError("Did you implement and set the default FX rate service?")
-            else:
-                raise exc
+                msg = "Did you implement and set the default FX rate service?"
+                raise ProgrammingError(msg) from exc
+            raise
 
         ## Do we have a rate?
         if rate is None:
@@ -847,9 +767,8 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
             if strict:
                 ## Yep:
                 raise FXRateLookupError(ccy, to, asof)
-            else:
-                ## Just return NA:
-                return NoMoney
+            ## Just return NA:
+            return NoMoney
 
         ## Compute and return:
         return SomeMoney(to, (qty * rate.value).quantize(to.quantizer), asof)
@@ -872,26 +791,28 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
 
     __pos__ = positive
 
-    __add__ = add  # type: ignore
+    __add__ = add  # type: ignore[assignment]
 
     __sub__ = subtract
 
-    __mul__ = multiply  # type: ignore
+    __mul__ = multiply  # type: ignore[assignment]
 
     __truediv__ = divide
 
     __floordiv__ = floor_divide
 
-    __lt__ = lt  # type: ignore
+    __lt__ = lt  # type: ignore[assignment]
 
-    __le__ = lte  # type: ignore
+    __le__ = lte  # type: ignore[assignment]
 
-    __gt__ = gt  # type: ignore
+    __gt__ = gt  # type: ignore[assignment]
 
-    __ge__ = gte  # type: ignore
+    __ge__ = gte  # type: ignore[assignment]
 
 
 class NoneMoney(Money):
+    """Provides an *undefined* money object model."""
+
     __slots__ = ()
 
     @property
@@ -912,10 +833,12 @@ class NoneMoney(Money):
         return self
 
     def as_float(self) -> float:
-        raise TypeError("Undefined monetary values do not have quantity information.")
+        msg = "Undefined monetary values do not have quantity information."
+        raise TypeError(msg)
 
     def as_integer(self) -> int:
-        raise TypeError("Undefined monetary values do not have quantity information.")
+        msg = "Undefined monetary values do not have quantity information."
+        raise TypeError(msg)
 
     def round(self, ndigits: int = 0) -> "Money":
         return self
@@ -980,7 +903,7 @@ class NoneMoney(Money):
     def ccy_or(self, default: Currency) -> Currency:
         return default
 
-    def ccy_or_none(self) -> Optional[Currency]:
+    def ccy_or_none(self) -> Currency | None:
         return None
 
     def qty_or(self, default: Decimal) -> Decimal:
@@ -989,10 +912,10 @@ class NoneMoney(Money):
     def qty_or_zero(self) -> Decimal:
         return ZERO
 
-    def qty_or_none(self) -> Optional[Decimal]:
+    def qty_or_none(self) -> Decimal | None:
         return None
 
-    def qty_or_else(self, e: Callable[[], _T]) -> Union[Decimal, _T]:
+    def qty_or_else(self, e: Callable[[], _T]) -> Decimal | _T:
         return e()
 
     def qty_map(self, f: Callable[[Decimal], _T], e: Callable[[], _T]) -> _T:
@@ -1001,10 +924,10 @@ class NoneMoney(Money):
     def dov_or(self, default: Date) -> Date:
         return default
 
-    def dov_or_none(self) -> Optional[Date]:
+    def dov_or_none(self) -> Date | None:
         return None
 
-    def convert(self, to: Currency, asof: Optional[Date] = None, strict: bool = False) -> "Money":
+    def convert(self, to: Currency, asof: Date | None = None, strict: bool = False) -> "Money":
         return self
 
     @property
@@ -1049,9 +972,7 @@ NoMoney = NoneMoney()
 
 
 class Price(ABC):
-    """
-    Provides an abstract price model and its semantics.
-    """
+    """Provides an abstract price model and its semantics."""
 
     ## No need for slots.
     __slots__ = ()
@@ -1063,7 +984,7 @@ class Price(ABC):
         Indicates that the price is a *defined* monetary value.
 
         >>> from pypara.currencies import Currencies
-        >>> Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1)).defined
+        >>> Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1)).defined
         True
         >>> Price.na().defined
         False
@@ -1076,7 +997,7 @@ class Price(ABC):
         Indicates that the price is a *undefined* monetary value.
 
         >>> from pypara.currencies import Currencies
-        >>> Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1)).undefined
+        >>> Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1)).undefined
         False
         >>> Price.na().undefined
         True
@@ -1085,7 +1006,7 @@ class Price(ABC):
     @abstractmethod
     def is_equal(self, other: Any) -> bool:
         """
-        Checks the equality of two price objects.
+        Check the equality of two price objects.
 
         In particular:
 
@@ -1096,7 +1017,7 @@ class Price(ABC):
     @abstractmethod
     def as_boolean(self) -> bool:
         """
-        Returns the logical representation of the price object.
+        Return the logical representation of the price object.
 
         In particular:
 
@@ -1106,49 +1027,32 @@ class Price(ABC):
 
     @abstractmethod
     def as_float(self) -> float:
-        """
-        Returns the quantity as a ``float`` if *defined*, raises
-        class:`MonetaryOperationException` otherwise.
-        """
+        """Return the quantity as a ``float`` if *defined*, raise class:`MonetaryOperationException` otherwise."""
 
     @abstractmethod
     def as_integer(self) -> int:
-        """
-        Returns the quantity as an ``int`` if *defined*, raises
-        class:`MonetaryOperationException` otherwise.
-        """
+        """Return the quantity as an ``int`` if *defined*, raise class:`MonetaryOperationException` otherwise."""
 
     @abstractmethod
     def abs(self) -> "Price":
-        """
-        Returns the absolute price if *defined*, itself otherwise.
-        """
+        """Return the absolute price if *defined*, itself otherwise."""
 
     @abstractmethod
     def negative(self) -> "Price":
-        """
-        Negates the quantity of the monetary value if *defined*, itself
-        otherwise.
-        """
+        """Negates the quantity of the monetary value if *defined*, itself otherwise."""
 
     @abstractmethod
     def positive(self) -> "Price":
-        """
-        Returns same monetary value if *defined*, itself otherwise.
-        """
+        """Return same monetary value if *defined*, itself otherwise."""
 
     @abstractmethod
     def round(self, ndigits: int = 0) -> "Price":
-        """
-        Rounds the quantity of the monetary value to ``ndigits`` by using
-        ``HALF_EVEN`` method if *defined*, itself otherwise.
-        """
+        """Round the quantity to ``ndigits`` by using ``HALF_EVEN`` method if *defined*, return itself otherwise."""
 
     @abstractmethod
     def add(self, other: "Price") -> "Price":
         """
-        Performs monetary addition on the price object and the given ``other``
-        price object.
+        Perform monetary addition on the price object and the given ``other`` price object.
 
         Note that:
 
@@ -1162,7 +1066,7 @@ class Price(ABC):
     @abstractmethod
     def scalar_add(self, other: Numeric) -> "Price":
         """
-        Performs scalar addition on the quantity of the price.
+        Perform scalar addition on the quantity of the price.
 
         Note that undefined price object is returned as is.
         """
@@ -1170,8 +1074,7 @@ class Price(ABC):
     @abstractmethod
     def subtract(self, other: "Price") -> "Price":
         """
-        Performs monetary subtraction on the price object and the given
-        ``other`` price object.
+        Perform monetary subtraction on the price object and the given ``other`` price object.
 
         Note that:
 
@@ -1185,7 +1088,7 @@ class Price(ABC):
     @abstractmethod
     def scalar_subtract(self, other: Numeric) -> "Price":
         """
-        Performs scalar subtraction on the quantity of the price.
+        Perform scalar subtraction on the quantity of the price.
 
         Note that undefined price object is returned as is.
         """
@@ -1193,7 +1096,7 @@ class Price(ABC):
     @abstractmethod
     def multiply(self, other: Numeric) -> "Price":
         """
-        Performs scalar multiplication.
+        Perform scalar multiplication.
 
         Note that undefined price object is returned as is.
         """
@@ -1201,7 +1104,7 @@ class Price(ABC):
     @abstractmethod
     def times(self, other: Numeric) -> "Money":
         """
-        Performs monetary multiplication operation.
+        Perform monetary multiplication operation.
 
         Note that undefined price object is returned as is.
         """
@@ -1209,8 +1112,7 @@ class Price(ABC):
     @abstractmethod
     def divide(self, other: Numeric) -> "Price":
         """
-        Performs ordinary division on the price object if *defined*, itself
-        otherwise.
+        Perform ordinary division on the price object if *defined*, itself otherwise.
 
         Note that division by zero yields an undefined price object.
         """
@@ -1218,8 +1120,7 @@ class Price(ABC):
     @abstractmethod
     def floor_divide(self, other: Numeric) -> "Price":
         """
-        Performs floor division on the price object if *defined*, itself
-        otherwise.
+        Perform floor division on the price object if *defined*, itself otherwise.
 
         Note that division by zero yields an undefined price object.
 
@@ -1228,7 +1129,7 @@ class Price(ABC):
     @abstractmethod
     def lt(self, other: "Price") -> bool:
         """
-        Applies "less than" comparison against ``other`` price.
+        Apply "less than" comparison against ``other`` price.
 
         Note that:
 
@@ -1241,7 +1142,7 @@ class Price(ABC):
     @abstractmethod
     def lte(self, other: "Price") -> bool:
         """
-        Applies "less than or equal to" comparison against ``other`` price.
+        Apply "less than or equal to" comparison against ``other`` price.
 
         Note that:
 
@@ -1254,7 +1155,7 @@ class Price(ABC):
     @abstractmethod
     def gt(self, other: "Price") -> bool:
         """
-        Applies "greater than" comparison against ``other`` price.
+        Apply "greater than" comparison against ``other`` price.
 
         Note that:
 
@@ -1268,7 +1169,7 @@ class Price(ABC):
     @abstractmethod
     def gte(self, other: "Price") -> bool:
         """
-        Applies "greater than or equal to" comparison against ``other`` price.
+        Apply "greater than or equal to" comparison against ``other`` price.
 
         Note that:
 
@@ -1283,13 +1184,12 @@ class Price(ABC):
     @abstractmethod
     def or_else(self, e: Callable[[], "Price"]) -> "Price":
         """
-        Returns itself if the monetary value is defined, the value of the given
-        combinator otherwise.
+        Return itself if the monetary value is defined, the value of the given combinator otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> fallback = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
-        >>> someprice = Price.of(Currencies["EUR"], Decimal('2'), Date(2019, 1, 2))
-        >>> noneprice = Price.of(None, Decimal('1'), None)
+        >>> fallback = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
+        >>> someprice = Price.of(Currencies["EUR"], Decimal("2"), Date(2019, 1, 2))
+        >>> noneprice = Price.of(None, Decimal("1"), None)
         >>> someprice.or_else(lambda: fallback) is someprice
         True
         >>> noneprice.or_else(lambda: fallback) is fallback
@@ -1299,69 +1199,58 @@ class Price(ABC):
     @abstractmethod
     def fmap(self, f: Callable[["SomePrice"], "Price"]) -> "Price":
         """
-        Consumes a given function that consumes a defined monetary value and
-        applies to the value if defined, and returns its value, undefined
-        monetary value otherwise.
+        Apply the given function to the monetary value if *defined*, return undefined monetary value otherwise.
 
         >>> import datetime
         >>> from pypara.currencies import Currencies
-        >>> someprice = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
-        >>> new = someprice.fmap(lambda x: Price.of(x.ccy, x.qty + Decimal('1'), x.dov + datetime.timedelta(days=10)))
+        >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
+        >>> new = someprice.fmap(lambda x: Price.of(x.ccy, x.qty + Decimal("1"), x.dov + datetime.timedelta(days=10)))
         >>> new.ccy.code
         'USD'
         >>> new.qty
         Decimal('2')
         >>> new.dov
         datetime.date(2019, 1, 11)
-        >>> noneprice = Price.of(None, Decimal('1'), None)
-        >>> noneprice.fmap(lambda sp: Price.of(sp.ccy, sp.qty + Decimal('1'), sp.dov)) is Price.na()
+        >>> noneprice = Price.of(None, Decimal("1"), None)
+        >>> noneprice.fmap(lambda sp: Price.of(sp.ccy, sp.qty + Decimal("1"), sp.dov)) is Price.na()
         True
         """
 
     @abstractmethod
     def dimap(self, f: Callable[["SomePrice"], _T], e: Callable[[], _T]) -> _T:
         """
-        Consumes a given function that consumes a defined monetary value and
-        applies to the value if defined, and returns its value, the result of
-        the application of the given combinator otherwise.
+        Apply the given function to the monetary value if *defined*, call the given combinator otherwise.
+
+        The result of whichever is called is returned.
 
         >>> from pypara.currencies import Currencies
-        >>> someprice = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> someprice.dimap(lambda x: x.ccy.code, lambda: "EUR")
         'USD'
-        >>> noneprice = Price.of(None, Decimal('1'), None)
+        >>> noneprice = Price.of(None, Decimal("1"), None)
         >>> noneprice.dimap(lambda x: x.ccy.code, lambda: "EUR")
         'EUR'
         """
 
     @abstractmethod
     def with_ccy(self, ccy: Currency) -> "Price":
-        """
-        Creates a new price object with the given currency if price is
-        *defined*, returns itself otherwise.
-        """
+        """Create a new price object with the given currency if price is *defined*, return itself otherwise."""
 
     @abstractmethod
     def with_qty(self, qty: Decimal) -> "Price":
-        """
-        Creates a new price object with the given quantity if price is
-        *defined*, returns itself otherwise.
-        """
+        """Create a new price object with the given quantity if price is *defined*, return itself otherwise."""
 
     @abstractmethod
     def with_dov(self, dov: Date) -> "Price":
-        """
-        Creates a new price object with the given value date if price is *defined*, returns itself otherwise.
-        """
+        """Create a new price object with the given value date if price is *defined*, return itself otherwise."""
 
     @abstractmethod
     def ccy_or(self, default: Currency) -> Currency:
         """
-        Returns the ``ccy`` if the monetary value is *defined*, ``default``
-        otherwise.
+        Return the ``ccy`` if the monetary value is *defined*, ``default`` otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> someprice = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> someprice.ccy_or(Currencies["EUR"]).code
         'USD'
         >>> someprice = Price.of(Currencies["USD"], None, None)
@@ -1370,13 +1259,12 @@ class Price(ABC):
         """
 
     @abstractmethod
-    def ccy_or_none(self) -> Optional[Currency]:
+    def ccy_or_none(self) -> Currency | None:
         """
-        Returns the ``ccy`` if the monetary value is *defined*, ``None``
-        otherwise.
+        Return the ``ccy`` if the monetary value is *defined*, ``None`` otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> someprice = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> someprice.ccy_or_none().code
         'USD'
         >>> someprice = Price.of(Currencies["USD"], None, None)
@@ -1387,14 +1275,13 @@ class Price(ABC):
     @abstractmethod
     def qty_or(self, default: Decimal) -> Decimal:
         """
-        Returns the ``qty`` if the monetary value is *defined*, ``default``
-        otherwise.
+        Return the ``qty`` if the monetary value is *defined*, ``default`` otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> someprice = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> someprice.qty_or(Decimal(0))
         Decimal('1')
-        >>> noneprice = Price.of(None, Decimal('1'), None)
+        >>> noneprice = Price.of(None, Decimal("1"), None)
         >>> noneprice.qty_or(Decimal(0))
         Decimal('0')
         """
@@ -1402,47 +1289,44 @@ class Price(ABC):
     @abstractmethod
     def qty_or_zero(self) -> Decimal:
         """
-        Returns the ``qty`` if the monetary value is *defined*, ``0``
-        otherwise.
+        Return the ``qty`` if the monetary value is *defined*, ``0`` otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> someprice = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> someprice.qty_or_zero()
         Decimal('1')
-        >>> noneprice = Price.of(None, Decimal('1'), None)
+        >>> noneprice = Price.of(None, Decimal("1"), None)
         >>> noneprice.qty_or_zero()
         Decimal('0')
         """
 
     @abstractmethod
-    def qty_or_none(self) -> Optional[Decimal]:
+    def qty_or_none(self) -> Decimal | None:
         """
-        Returns the ``qty`` if the monetary value is *defined*, ``None``
-        otherwise.
+        Return the ``qty`` if the monetary value is *defined*, ``None`` otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> someprice = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> someprice.qty_or_none()
         Decimal('1')
-        >>> noneprice = Price.of(None, Decimal('1'), None)
+        >>> noneprice = Price.of(None, Decimal("1"), None)
         >>> noneprice.qty_or_none() is None
         True
         """
 
     @abstractmethod
-    def qty_or_else(self, e: Callable[[], _T]) -> Union[Decimal, _T]:
+    def qty_or_else(self, e: Callable[[], _T]) -> Decimal | _T:
         """
-        Returns the ``qty`` if the monetary value is *defined*, the value of the
-        call of provided combinator otherwise.
+        Return the ``qty`` if the monetary value is *defined*, the value of the call of provided combinator otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> someprice = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
-        >>> someprice.qty_or_else(lambda: Decimal('42'))
+        >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
+        >>> someprice.qty_or_else(lambda: Decimal("42"))
         Decimal('1')
         >>> someprice.qty_or_else(lambda: True)
         Decimal('1')
-        >>> noneprice = Price.of(None, Decimal('1'), None)
-        >>> noneprice.qty_or_else(lambda: Decimal('42'))
+        >>> noneprice = Price.of(None, Decimal("1"), None)
+        >>> noneprice.qty_or_else(lambda: Decimal("42"))
         Decimal('42')
         >>> noneprice.qty_or_else(lambda: False)
         False
@@ -1451,27 +1335,26 @@ class Price(ABC):
     @abstractmethod
     def qty_map(self, f: Callable[[Decimal], _T], e: Callable[[], _T]) -> _T:
         """
-        Applies the given function to the ``qty`` and returns the result if the
-        monetary value is *defined*, returns the value of the call of provided
-        combinator otherwise.
+        Apply the given function to the ``qty`` if *defined*, call the given combinator otherwise.
+
+        The result of whichever is called is returned.
 
         >>> from pypara.currencies import Currencies
-        >>> someprice = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
-        >>> someprice.qty_map(lambda x: x + Decimal('1'), lambda: Decimal('42'))
+        >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
+        >>> someprice.qty_map(lambda x: x + Decimal("1"), lambda: Decimal("42"))
         Decimal('2')
-        >>> noneprice = Price.of(None, Decimal('1'), None)
-        >>> noneprice.qty_map(lambda x: x + Decimal('1'), lambda: Decimal('42'))
+        >>> noneprice = Price.of(None, Decimal("1"), None)
+        >>> noneprice.qty_map(lambda x: x + Decimal("1"), lambda: Decimal("42"))
         Decimal('42')
         """
 
     @abstractmethod
     def dov_or(self, default: Date) -> Date:
         """
-        Returns the ``dov`` if the monetary value is *defined*, ``default``
-        otherwise.
+        Return the ``dov`` if the monetary value is *defined*, ``default`` otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> someprice = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> someprice.dov_or(Date(2001, 1, 1))
         datetime.date(2019, 1, 1)
         >>> noneprice = Price.of(None, None, Date(2019, 1, 1))
@@ -1480,13 +1363,12 @@ class Price(ABC):
         """
 
     @abstractmethod
-    def dov_or_none(self) -> Optional[Date]:
+    def dov_or_none(self) -> Date | None:
         """
-        Returns the ``dov`` if the monetary value is *defined*, ``None``
-        otherwise.
+        Return the ``dov`` if the monetary value is *defined*, ``None`` otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> someprice = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> someprice.dov_or_none()
         datetime.date(2019, 1, 1)
         >>> noneprice = Price.of(None, None, Date(2019, 1, 1))
@@ -1495,9 +1377,9 @@ class Price(ABC):
         """
 
     @abstractmethod
-    def convert(self, to: Currency, asof: Optional[Date] = None, strict: bool = False) -> "Price":
+    def convert(self, to: Currency, asof: Date | None = None, strict: bool = False) -> "Price":
         """
-        Converts the monetary value from one currency to another.
+        Convert the monetary value from one currency to another.
 
         Raises :class:`FXRateLookupError` if no foreign exchange rate can be
         found for conversion.
@@ -1508,9 +1390,7 @@ class Price(ABC):
     @property
     @abstractmethod
     def money(self) -> Money:
-        """
-        Returns the money representation of the price object.
-        """
+        """Returns the money representation of the price object."""
 
     @classmethod
     def na(cls) -> "Price":
@@ -1532,7 +1412,7 @@ class Price(ABC):
         >>> from pypara.currencies import Currencies
         >>> Price.is_none(Price.na())
         True
-        >>> Price.is_none(Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1)))
+        >>> Price.is_none(Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1)))
         False
         """
         return x.undefined
@@ -1545,104 +1425,81 @@ class Price(ABC):
         >>> from pypara.currencies import Currencies
         >>> Price.is_some(Price.na())
         False
-        >>> Price.is_some(Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1)))
+        >>> Price.is_some(Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1)))
         True
         """
         return x.defined
 
     @classmethod
-    def of(cls, ccy: Optional[Currency], qty: Optional[Decimal], dov: Optional[Date]) -> "Price":
-        """
-        Provides a factory method to create a new price object in a safe manner.
-        """
+    def of(cls, ccy: Currency | None, qty: Decimal | None, dov: Date | None) -> "Price":
+        """Provide a factory method to create a new price object in a safe manner."""
         if qty is None or ccy is None or dov is None:
             return NoPrice
         return SomePrice(ccy, qty, dov)
 
     @abstractmethod
-    def __bool__(self) -> bool:
-        ...
+    def __bool__(self) -> bool: ...
 
     @abstractmethod
-    def __eq__(self, other: Any) -> bool:
-        ...
+    def __eq__(self, other: object) -> bool: ...
 
     @abstractmethod
-    def __abs__(self) -> "Price":
-        ...
+    def __abs__(self) -> "Price": ...
 
     @abstractmethod
-    def __float__(self) -> float:
-        ...
+    def __float__(self) -> float: ...
 
     @abstractmethod
-    def __int__(self) -> int:
-        ...
+    def __int__(self) -> int: ...
 
     @overload
-    def __round__(self) -> int:
-        ...
+    def __round__(self) -> int: ...
 
     @overload
-    def __round__(self, ndigits: None) -> int:
-        ...
+    def __round__(self, ndigits: None) -> int: ...
 
     @overload
-    def __round__(self, ndigits: int) -> "Price":
-        ...
+    def __round__(self, ndigits: int) -> "Price": ...
 
-    def __round__(self, ndigits: Optional[int] = 0) -> Union["Price", int]:
+    def __round__(self, ndigits: int | None = 0) -> Union["Price", int]:
         return self.round(ndigits or 0)
 
     @abstractmethod
-    def __neg__(self) -> "Price":
-        ...
+    def __neg__(self) -> "Price": ...
 
     @abstractmethod
-    def __pos__(self) -> "Price":
-        ...
+    def __pos__(self) -> "Price": ...
 
     @abstractmethod
-    def __add__(self, other: "Price") -> "Price":
-        ...
+    def __add__(self, other: "Price") -> "Price": ...
 
     @abstractmethod
-    def __sub__(self, other: "Price") -> "Price":
-        ...
+    def __sub__(self, other: "Price") -> "Price": ...
 
     @abstractmethod
-    def __mul__(self, other: Numeric) -> "Price":
-        ...
+    def __mul__(self, other: Numeric) -> "Price": ...
 
     @abstractmethod
-    def __truediv__(self, other: Numeric) -> "Price":
-        ...
+    def __truediv__(self, other: Numeric) -> "Price": ...
 
     @abstractmethod
-    def __floordiv__(self, other: Numeric) -> "Price":
-        ...
+    def __floordiv__(self, other: Numeric) -> "Price": ...
 
     @abstractmethod
-    def __lt__(self, other: "Price") -> bool:
-        ...
+    def __lt__(self, other: "Price") -> bool: ...
 
     @abstractmethod
-    def __le__(self, other: "Price") -> bool:
-        ...
+    def __le__(self, other: "Price") -> bool: ...
 
     @abstractmethod
-    def __gt__(self, other: "Price") -> bool:
-        ...
+    def __gt__(self, other: "Price") -> bool: ...
 
     @abstractmethod
-    def __ge__(self, other: "Price") -> bool:
-        ...
+    def __ge__(self, other: "Price") -> bool: ...
 
 
 class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decimal), ("dov", Date)])):
-    """
-    Provides a *defined* price object model.
-    """
+    """Provides a *defined* price object model."""
 
     __slots__ = ()
 
@@ -1693,12 +1550,12 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
         q2: Decimal
         d2: Date
         c1, q1, d1 = self
-        c2, q2, d2 = other  # type: ignore
+        c2, q2, d2 = other  # type: ignore[misc]
 
         if c1 != c2:
             raise IncompatibleCurrencyError(ccy1=c1, ccy2=c2, operation="addition")
 
-        return SomePrice(c1, q1 + q2, d1 if d1 > d2 else d2)
+        return SomePrice(c1, q1 + q2, max(d2, d1))
 
     def scalar_add(self, other: Numeric) -> "Price":
         ## TODO: **try** not casting other to Decimal.
@@ -1716,12 +1573,12 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
         q2: Decimal
         d2: Date
         c1, q1, d1 = self
-        c2, q2, d2 = other  # type: ignore
+        c2, q2, d2 = other  # type: ignore[misc]
 
         if c1 != c2:
             raise IncompatibleCurrencyError(ccy1=c1, ccy2=c2, operation="subtraction")
 
-        return SomePrice(c1, q1 - q2, d1 if d1 > d2 else d2)
+        return SomePrice(c1, q1 - q2, max(d2, d1))
 
     def scalar_subtract(self, other: Numeric) -> "Price":
         ## TODO: **try** not casting other to Decimal.
@@ -1734,7 +1591,7 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
         return SomePrice(c, q * Decimal(other), d)
 
     def times(self, other: Numeric) -> "Money":
-        c, q, d = self
+        c, q, _d = self
         return SomeMoney(c, (q * Decimal(other)).quantize(c.quantizer), self.dov)
 
     def divide(self, other: Numeric) -> "Price":
@@ -1756,28 +1613,28 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
     def lt(self, other: "Price") -> bool:
         if not isinstance(other, SomePrice):
             return False
-        elif self.ccy != other.ccy:
+        if self.ccy != other.ccy:
             raise IncompatibleCurrencyError(ccy1=self.ccy, ccy2=other.ccy, operation="< comparison")
         return self.qty < other.qty
 
     def lte(self, other: "Price") -> bool:
         if not isinstance(other, SomePrice):
             return False
-        elif self.ccy != other.ccy:
+        if self.ccy != other.ccy:
             raise IncompatibleCurrencyError(ccy1=self.ccy, ccy2=other.ccy, operation="<= comparison")
         return self.qty <= other.qty
 
     def gt(self, other: "Price") -> bool:
         if not isinstance(other, SomePrice):
             return True
-        elif self.ccy != other.ccy:
+        if self.ccy != other.ccy:
             raise IncompatibleCurrencyError(ccy1=self.ccy, ccy2=other.ccy, operation="> comparison")
         return self.qty > other.qty
 
     def gte(self, other: "Price") -> bool:
         if not isinstance(other, SomePrice):
             return True
-        elif self.ccy != other.ccy:
+        if self.ccy != other.ccy:
             raise IncompatibleCurrencyError(ccy1=self.ccy, ccy2=other.ccy, operation=">= comparison")
         return self.qty >= other.qty
 
@@ -1802,7 +1659,7 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
     def ccy_or(self, default: Currency) -> Currency:
         return self[0]
 
-    def ccy_or_none(self) -> Optional[Currency]:
+    def ccy_or_none(self) -> Currency | None:
         return self[0]
 
     def qty_or(self, default: Decimal) -> Decimal:
@@ -1811,10 +1668,10 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
     def qty_or_zero(self) -> Decimal:
         return self[1]
 
-    def qty_or_none(self) -> Optional[Decimal]:
+    def qty_or_none(self) -> Decimal | None:
         return self[1]
 
-    def qty_or_else(self, e: Callable[[], _T]) -> Union[Decimal, _T]:
+    def qty_or_else(self, e: Callable[[], _T]) -> Decimal | _T:
         return self[1]
 
     def qty_map(self, f: Callable[[Decimal], _T], e: Callable[[], _T]) -> _T:
@@ -1823,10 +1680,10 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
     def dov_or(self, default: Date) -> Date:
         return self[2]
 
-    def dov_or_none(self) -> Optional[Date]:
+    def dov_or_none(self) -> Date | None:
         return self[2]
 
-    def convert(self, to: Currency, asof: Optional[Date] = None, strict: bool = False) -> "Price":
+    def convert(self, to: Currency, asof: Date | None = None, strict: bool = False) -> "Price":
         ## Get slots:
         ccy, qty, dov = self
 
@@ -1835,12 +1692,12 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
 
         ## Attempt to get the FX rate:
         try:
-            rate = FXRateService.default.query(ccy, to, asof, strict)  # type: ignore
+            rate = FXRateService.default.query(ccy, to, asof, strict)  # type: ignore[union-attr]
         except AttributeError as exc:
             if FXRateService.default is None:
-                raise ProgrammingError("Did you implement and set the default FX rate service?")
-            else:
-                raise exc
+                msg = "Did you implement and set the default FX rate service?"
+                raise ProgrammingError(msg) from exc
+            raise
 
         ## Do we have a rate?
         if rate is None:
@@ -1848,9 +1705,8 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
             if strict:
                 ## Yep:
                 raise FXRateLookupError(ccy, to, asof)
-            else:
-                ## Just return NA:
-                return NoPrice
+            ## Just return NA:
+            return NoPrice
 
         ## Compute and return:
         return SomePrice(to, qty * rate.value, asof)
@@ -1874,26 +1730,28 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
 
     __pos__ = positive
 
-    __add__ = add  # type: ignore
+    __add__ = add  # type: ignore[assignment]
 
     __sub__ = subtract
 
-    __mul__ = multiply  # type: ignore
+    __mul__ = multiply  # type: ignore[assignment]
 
     __truediv__ = divide
 
     __floordiv__ = floor_divide
 
-    __lt__ = lt  # type: ignore
+    __lt__ = lt  # type: ignore[assignment]
 
-    __le__ = lte  # type: ignore
+    __le__ = lte  # type: ignore[assignment]
 
-    __gt__ = gt  # type: ignore
+    __gt__ = gt  # type: ignore[assignment]
 
-    __ge__ = gte  # type: ignore
+    __ge__ = gte  # type: ignore[assignment]
 
 
 class NonePrice(Price):
+    """Provides an *undefined* price object model."""
+
     __slots__ = ()
 
     @property
@@ -1914,10 +1772,12 @@ class NonePrice(Price):
         return self
 
     def as_float(self) -> float:
-        raise TypeError("Undefined monetary values do not have quantity information.")
+        msg = "Undefined monetary values do not have quantity information."
+        raise TypeError(msg)
 
     def as_integer(self) -> int:
-        raise TypeError("Undefined monetary values do not have quantity information.")
+        msg = "Undefined monetary values do not have quantity information."
+        raise TypeError(msg)
 
     def round(self, ndigits: int = 0) -> "Price":
         return self
@@ -1985,7 +1845,7 @@ class NonePrice(Price):
     def ccy_or(self, default: Currency) -> Currency:
         return default
 
-    def ccy_or_none(self) -> Optional[Currency]:
+    def ccy_or_none(self) -> Currency | None:
         return None
 
     def qty_or(self, default: Decimal) -> Decimal:
@@ -1994,10 +1854,10 @@ class NonePrice(Price):
     def qty_or_zero(self) -> Decimal:
         return ZERO
 
-    def qty_or_none(self) -> Optional[Decimal]:
+    def qty_or_none(self) -> Decimal | None:
         return None
 
-    def qty_or_else(self, e: Callable[[], _T]) -> Union[Decimal, _T]:
+    def qty_or_else(self, e: Callable[[], _T]) -> Decimal | _T:
         return e()
 
     def qty_map(self, f: Callable[[Decimal], _T], e: Callable[[], _T]) -> _T:
@@ -2006,10 +1866,10 @@ class NonePrice(Price):
     def dov_or(self, default: Date) -> Date:
         return default
 
-    def dov_or_none(self) -> Optional[Date]:
+    def dov_or_none(self) -> Date | None:
         return None
 
-    def convert(self, to: Currency, asof: Optional[Date] = None, strict: bool = False) -> "Price":
+    def convert(self, to: Currency, asof: Date | None = None, strict: bool = False) -> "Price":
         return self
 
     @property

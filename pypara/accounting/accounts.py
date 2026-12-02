@@ -68,27 +68,26 @@ We can also print the chart of accounts in a tree-like structure.
 """
 
 __all__ = [
+    "COA",
     "Account",
     "AccountType",
-    "COA",
     "Code",
     "ReadChartOfAccounts",
 ]
 
 from abc import abstractmethod
 from collections import OrderedDict
+from collections.abc import Iterable, Iterator
 from dataclasses import InitVar, dataclass, field
 from enum import Enum
-from typing import Dict, Iterable, Iterator, List, NewType, Optional, Protocol, Tuple, runtime_checkable
+from typing import NewType, Optional, Protocol, runtime_checkable
 
 #: Defines a new-type for account codes.
 Code = NewType("Code", str)
 
 
 class AccountType(Enum):
-    """
-    Provides an enumeration of types of accounts in balance sheet and income statement.
-    """
+    """Provides an enumeration of types of accounts in balance sheet and income statement."""
 
     #: Indicates asset accounts related to economic resources which are beneficial to the entity.
     ASSETS = "ASSETS"
@@ -106,11 +105,9 @@ class AccountType(Enum):
     EXPENSES = "EXPENSES"
 
     def __lt__(self, other: "AccountType") -> bool:
-        """
-        Provides a comparison for account type enums.
-        """
+        """Provide a comparison for account type enums."""
         ## Provides the order of enums:
-        order: Dict["AccountType", int] = {
+        order: dict[AccountType, int] = {
             AccountType.ASSETS: 0,
             AccountType.LIABILITIES: 1,
             AccountType.EQUITIES: 2,
@@ -124,56 +121,42 @@ class AccountType(Enum):
 
 @runtime_checkable
 class Account(Protocol):
-    """
-    Provides a base account model.
-    """
+    """Provides a base account model."""
 
     @property
     @abstractmethod
     def code(self) -> Code:
-        """
-        Code of the account.
-        """
+        """Code of the account."""
         ...
 
     @property
     @abstractmethod
     def name(self) -> str:
-        """
-        Name of the account.
-        """
+        """Name of the account."""
         ...
 
     @property
     @abstractmethod
     def type(self) -> AccountType:
-        """
-        Type of the account.
-        """
+        """Type of the account."""
         ...
 
     @property
     @abstractmethod
     def coa(self) -> "COA":
-        """
-        Chart of accounts of the account.
-        """
+        """Chart of accounts of the account."""
         ...
 
     @property
     @abstractmethod
     def parent(self) -> Optional["Account"]:
-        """
-        Parent of the account, if any.
-        """
+        """Parent of the account, if any."""
         ...
 
 
 @dataclass(frozen=True)
 class RootAccount:
-    """
-    Provides root account model.
-    """
+    """Provides root account model."""
 
     #: Code of the account.
     code: Code
@@ -189,18 +172,14 @@ class RootAccount:
 
     @property
     def parent(self) -> Optional["Account"]:
-        """
-        Parent account.
-        """
+        """Parent account."""
         ## I wish I could do `parent: ClassVar[Optional["Account"]] = None` instead!
         return None
 
 
 @dataclass(frozen=True)
 class SubAccount:
-    """
-    Provides sub-account model.
-    """
+    """Provides sub-account model."""
 
     #: Code of the account.
     code: Code
@@ -213,50 +192,40 @@ class SubAccount:
 
     @property
     def type(self) -> AccountType:
-        """
-        Type of the account.
-        """
+        """Type of the account."""
         return self.parent.type
 
     @property
     def coa(self) -> "COA":
-        """
-        Chart of accounts the account belongs to.
-        """
+        """Chart of accounts the account belongs to."""
         return self.parent.coa
 
 
 @dataclass(frozen=True)
 class COA:
-    """
-    Provides a model of chart of accounts.
-    """
+    """Provides a model of chart of accounts."""
 
     @dataclass
     class Node:
-        """
-        Provides a node definition for the chart of accounts tree.
-        """
+        """Provides a node definition for the chart of accounts tree."""
 
         #: Account of the node.
         account: Account
 
         #: Sub-accounts of the account of the node.
-        children: List["COA.Node"]
+        children: list["COA.Node"]
 
     #: Internal buffer for accounts.
-    _accounts: Dict[Code, Account] = field(default_factory=OrderedDict, hash=False)
+    _accounts: dict[Code, Account] = field(default_factory=OrderedDict, hash=False)
 
     #: Internal buffer for sub-accounts.
-    _subaccounts: Dict[Account, List[Account]] = field(default_factory=OrderedDict, hash=False)
+    _subaccounts: dict[Account, list[Account]] = field(default_factory=OrderedDict, hash=False)
 
     #: Specification to initialize root accounts.
-    rootspec: InitVar[Optional[Dict[AccountType, Tuple[Code, str]]]] = None
+    rootspec: InitVar[dict[AccountType, tuple[Code, str]] | None] = None
 
-    def __post_init__(self, rootspec: Optional[Dict[AccountType, Tuple[Code, str]]]) -> None:
-        """
-        Initializes the root accounts buffer.
-        """
+    def __post_init__(self, rootspec: dict[AccountType, tuple[Code, str]] | None) -> None:
+        """Initialize the root accounts buffer."""
         ## Do we have a rootspec?
         rootspec = rootspec or {}
 
@@ -268,45 +237,37 @@ class COA:
             ## Create the account and add to the buffer:
             self._accounts[code] = RootAccount(code, name, t, self)
 
-    def __iter__(self) -> Iterator[Tuple[Code, Account]]:
-        """
-        Returns an iterable of account code and account tuples.
-        """
+    def __iter__(self) -> Iterator[tuple[Code, Account]]:
+        """Return an iterable of account code and account tuples."""
         return ((c, a) for c, a in self._accounts.items())
 
     @property
     def accounts(self) -> Iterable[Account]:
-        """
-        All accounts of the chart of accounts.
-        """
+        """All accounts of the chart of accounts."""
         return iter(self._accounts.values())
 
     @property
     def toplevel(self) -> Iterable[Account]:
-        """
-        Top-level accounts (balance sheet and income statement accounts) of the chart of accounts.
-        """
+        """Top-level accounts (balance sheet and income statement accounts) of the chart of accounts."""
         return (a for a in self.accounts if a.parent is None)
 
     @property
     def structure(self) -> Iterable["COA.Node"]:
-        """
-        Tree-like structure of the chart of accounts.
-        """
+        """Tree-like structure of the chart of accounts."""
         return map(self.nodify, self.toplevel)
 
-    def find(self, code: Code) -> Optional[Account]:
+    def find(self, code: Code) -> Account | None:
         """
-        Attempts to find and return the account by the given code.
+        Attempt to find and return the account by the given code.
 
         :param code: Code of the account we want to retrieve.
         :return: :py:class:`Account` identified by the given code if found, ``None`` otherwise.
         """
         return self._accounts.get(code, None)
 
-    def subaccounts(self, account: Account) -> List[Account]:
+    def subaccounts(self, account: Account) -> list[Account]:
         """
-        Attempts to find and return sub-accounts of the given account.
+        Attempt to find and return sub-accounts of the given account.
 
         :param account: Account we want to retrieve sub-accounts of.
         :return: List of sub-accounts.
@@ -324,7 +285,7 @@ class COA:
 
     def add(self, parent: Code, code: Code, name: str) -> Account:
         """
-        Attempts to add a new account to the chart of accounts.
+        Attempt to add a new account to the chart of accounts.
 
         :param parent: Code of the parent account.
         :param code: Account code.
@@ -333,14 +294,16 @@ class COA:
         """
         ## Check if parent and code are same:
         if parent == code:
-            raise ValueError("An account can not be the parent of itself.")
+            msg = "An account can not be the parent of itself."
+            raise ValueError(msg)
 
         ## Attempt to get the parent instance:
         parentinstance = self._accounts.get(parent)
 
         ## Check if we have a parent instance:
         if parentinstance is None:
-            raise ValueError("Parent account is not (yet) defined.")
+            msg = "Parent account is not (yet) defined."
+            raise ValueError(msg)
 
         ## Check if we already have an account:
         if code in self._accounts:
@@ -350,8 +313,8 @@ class COA:
             ## Check account information is consistent:
             if account.parent == parentinstance and account.name == name and account.code == code:
                 return account
-            else:
-                raise ValueError("Account name, code and parent do not match existing chart of accounts member.")
+            msg = "Account name, code and parent do not match existing chart of accounts member."
+            raise ValueError(msg)
 
         ## Create the account:
         account = SubAccount(code, name, self._accounts[parent])
@@ -369,7 +332,7 @@ class COA:
 
     def print(self) -> None:
         """
-        Prints the chart of accounts in a tree-like form.
+        Print the chart of accounts in a tree-like form.
 
         :param coa: Chart of accounts to print.
         """
@@ -379,7 +342,7 @@ class COA:
     @classmethod
     def _print_node(cls, node: "COA.Node", level: int = 0) -> None:
         """
-        Prints a node.
+        Print a node.
 
         This is an auxiliary function to :py:func:`print_coa`.
 
@@ -392,9 +355,6 @@ class COA:
 
 
 class ReadChartOfAccounts(Protocol):
-    """
-    Type of functions which read chart-of-accounts from a source.
-    """
+    """Type of functions which read chart-of-accounts from a source."""
 
-    def __call__(self) -> COA:
-        ...
+    def __call__(self) -> COA: ...

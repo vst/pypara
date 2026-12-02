@@ -1,0 +1,66 @@
+name: "Release"
+
+on: # yamllint disable-line rule:truthy
+  push:
+    branches:
+      - "main"
+
+permissions: {}
+
+jobs:
+  release-please:
+    name: "Release Please"
+    runs-on: "ubuntu-latest"
+
+    permissions:
+      contents: "write"
+      pull-requests: "write"
+
+    outputs:
+      release_created: "${{ steps.release.outputs.release_created }}"
+      sha: "${{ steps.release.outputs.sha }}"
+
+    steps:
+      - name: "Release"
+        id: "release"
+        uses: "googleapis/release-please-action@v5"
+
+  publish:
+    name: "Publish to PyPI"
+    needs: "release-please"
+    if: "${{ needs.release-please.outputs.release_created == 'true' }}"
+    runs-on: "ubuntu-latest"
+
+    ## PyPI trusts this workflow in this environment to publish the package
+    ## (trusted publishing). There is no long-lived credential involved.
+    environment:
+      name: "pypi"
+      url: "https://pypi.org/project/pypara/"
+
+    permissions:
+      contents: "read"
+      id-token: "write"
+
+    steps:
+      ## Check out the commit which the release is tagged at. It is not
+      ## necessarily the commit which has triggered this workflow run: a
+      ## release which a previous run has failed to create is created by the
+      ## next run, which is triggered by a later commit.
+      - name: "Checkout Codebase"
+        uses: "actions/checkout@v7"
+        with:
+          ref: "${{ needs.release-please.outputs.sha }}"
+
+      - name: "Install Nix"
+        uses: "DeterminateSystems/nix-installer-action@v22"
+
+      - name: "Build Artifacts"
+        run: |
+          nix develop --command python -m build --no-isolation
+
+      - name: "Pre-Upload Check"
+        run: |
+          nix develop --command twine check --strict dist/*
+
+      - name: "Upload"
+        uses: "pypa/gh-action-pypi-publish@release/v1"

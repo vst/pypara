@@ -1,6 +1,4 @@
-"""
-This module provides data definitions and functionality related to journal entries and postings.
-"""
+"""This module provides data definitions and functionality related to journal entries and postings."""
 
 __all__ = [
     "Direction",
@@ -10,13 +8,15 @@ __all__ = [
 ]
 
 import datetime
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Dict, Generic, Iterable, List, Protocol, Set, TypeVar
+from typing import Generic, Protocol, TypeVar
 
-from ..commons.guid import Guid, makeguid
-from ..commons.numbers import Amount, Quantity, isum
-from ..commons.zeitgeist import DateRange
+from pypara.commons.guid import Guid, makeguid
+from pypara.commons.numbers import Amount, Quantity, isum
+from pypara.commons.zeitgeist import DateRange
+
 from .accounts import Account, AccountType
 
 #: Defines a type variable.
@@ -24,9 +24,7 @@ _T = TypeVar("_T")
 
 
 class Direction(Enum):
-    """
-    Provides an enumeration for indicating increment and decrement events.
-    """
+    """Provides an enumeration for indicating increment and decrement events."""
 
     #: Declares the value type.
     value: int
@@ -40,7 +38,7 @@ class Direction(Enum):
     @classmethod
     def of(cls, quantity: Quantity) -> "Direction":
         """
-        Returns the corresponding direction as per the sign of the quantity.
+        Return the corresponding direction as per the sign of the quantity.
 
         :param quantity: Quantity to find the direction of.
         :return: Direction for the quantity.
@@ -51,7 +49,7 @@ class Direction(Enum):
 
 
 #: Provides the mapping for DEBIT/CREDIT convention as per increment/decrement and account type.
-_debit_mapping: Dict[Direction, Set[AccountType]] = {
+_debit_mapping: dict[Direction, set[AccountType]] = {
     Direction.INC: {AccountType.ASSETS, AccountType.EQUITIES, AccountType.LIABILITIES},
     Direction.DEC: {AccountType.REVENUES, AccountType.EXPENSES},
 }
@@ -59,9 +57,7 @@ _debit_mapping: Dict[Direction, Set[AccountType]] = {
 
 @dataclass(frozen=True)
 class Posting(Generic[_T]):
-    """
-    Provides a posting value object model.
-    """
+    """Provides a posting value object model."""
 
     #: Journal entry the posting belongs to.
     journal: "JournalEntry[_T]"
@@ -80,24 +76,18 @@ class Posting(Generic[_T]):
 
     @property
     def is_debit(self) -> bool:
-        """
-        Indicates if this posting is a debit.
-        """
+        """Indicates if this posting is a debit."""
         return self.account.type in _debit_mapping[self.direction]
 
     @property
     def is_credit(self) -> bool:
-        """
-        Indicates if this posting is a credit.
-        """
+        """Indicates if this posting is a credit."""
         return not self.is_debit
 
 
 @dataclass(frozen=True)
 class JournalEntry(Generic[_T]):
-    """
-    Provides a journal entry model.
-    """
+    """Provides a journal entry model."""
 
     #: Date of the entry.
     date: datetime.date
@@ -109,42 +99,34 @@ class JournalEntry(Generic[_T]):
     source: _T
 
     #: Postings of the journal entry.
-    postings: List[Posting[_T]] = field(default_factory=list, init=False)
+    postings: list[Posting[_T]] = field(default_factory=list, init=False)
 
     #: Globally unique, ephemeral identifier.
     guid: Guid = field(default_factory=makeguid, init=False)
 
     @property
     def increments(self) -> Iterable[Posting[_T]]:
-        """
-        Increment event postings of the journal entry.
-        """
+        """Increment event postings of the journal entry."""
         return (p for p in self.postings if p.direction == Direction.INC)
 
     @property
     def decrements(self) -> Iterable[Posting[_T]]:
-        """
-        Decrement event postings of the journal entry.
-        """
+        """Decrement event postings of the journal entry."""
         return (p for p in self.postings if p.direction == Direction.DEC)
 
     @property
     def debits(self) -> Iterable[Posting[_T]]:
-        """
-        Debit postings of the journal entry.
-        """
+        """Debit postings of the journal entry."""
         return (p for p in self.postings if p.is_debit)
 
     @property
     def credits(self) -> Iterable[Posting[_T]]:
-        """
-        Credit postings of the journal entry.
-        """
+        """Credit postings of the journal entry."""
         return (p for p in self.postings if p.is_credit)
 
     def post(self, date: datetime.date, account: Account, quantity: Quantity) -> "JournalEntry[_T]":
         """
-        Posts an increment/decrement event (depending on the sign of ``quantity``) to the given account.
+        Post an increment/decrement event (depending on the sign of ``quantity``) to the given account.
 
         If the quantity is ``0``, nothing is posted.
 
@@ -159,7 +141,7 @@ class JournalEntry(Generic[_T]):
 
     def validate(self) -> None:
         """
-        Performs validations on the instance.
+        Perform validations on the instance.
 
         :raises AssertionError: If the journal entry is inconsistent.
         """
@@ -172,9 +154,6 @@ class JournalEntry(Generic[_T]):
 
 
 class ReadJournalEntries(Protocol[_T]):
-    """
-    Type of functions which read journal entries from a source.
-    """
+    """Type of functions which read journal entries from a source."""
 
-    def __call__(self, period: DateRange) -> Iterable[JournalEntry[_T]]:
-        ...
+    def __call__(self, period: DateRange) -> Iterable[JournalEntry[_T]]: ...

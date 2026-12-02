@@ -10,25 +10,23 @@ version = "0.1.1"
 description = "Currencies, Monetary Value Arithmetic/Conversion and Some Type Convenience"
 keywords = ["finance"]
 readme = "README.md"
-license = { text = "BSD License" }
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
 authors = [{ name = "Vehbi Sinan Tunalioglu", email = "vst@vsthost.com" }]
 
-requires-python = ">=3.9"
+requires-python = ">=3.13"
 
 classifiers = [
-    "Development Status :: 3 - Alpha",
-    "Intended Audience :: Developers",
-    "License :: OSI Approved :: BSD License",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Typing :: Typed",
 ]
 
-dependencies = [
-    "python-dateutil<3.0",
-    "typing_extensions; python_version<'3.10'",
-]
+dependencies = ["python-dateutil<3.0"]
 
 [project.urls]
 
@@ -43,7 +41,7 @@ Changelog = "https://github.com/vst/pypara/blob/main/CHANGELOG.md"
 
 [build-system]
 
-requires = ["setuptools"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 ######################
@@ -60,30 +58,13 @@ namespaces = false
 
 pypara = ["py.typed"]
 
-#################
-## TOOL: BLACK ##
-#################
-
-[tool.black]
-
-line-length = 120
-target_version = ["py39"]
-
-#################
-## TOOL: ISORT ##
-#################
-
-[tool.isort]
-
-line_length = 120
-multi_line_output = 3
-include_trailing_comma = true
-
 ################
 ## TOOL: mypy ##
 ################
 
 [tool.mypy]
+
+enable_error_code = ["ignore-without-code"]
 
 check_untyped_defs = true
 disallow_any_generics = true
@@ -99,35 +80,15 @@ warn_redundant_casts = true
 warn_return_any = true
 warn_unused_ignores = true
 
+##################
+## TOOL: pytest ##
+##################
 
-###################
-## TOOL: pyright ##
-###################
+[tool.pytest.ini_options]
 
-[tool.pyright]
+testpaths = ["pypara", "tests"]
 
-## Provide platform information:
-pythonPlatform = "Linux"
-pythonVersion = "3.10"
-
-## Typecheck following directories:
-include = ["pypara", "tests"]
-
-## Exclude following directories from typechecking:
-exclude = []
-
-## Ignore some files:
-ignore = []
-
-## We want strict type-checking mode:
-typeCheckingMode = "basic"
-
-## Demote (some) report groups to "warning" because mypy is our primary source:
-# reportGeneralTypeIssues = "warning"
-# reportMissingImports = "warning"
-# reportMissingTypeStubs = "warning"
-# reportPropertyTypeMismatch = "warning"
-# reportUnusedImport = "warning"
+addopts = "--doctest-modules"
 
 ####################
 ## TOOL: coverage ##
@@ -135,150 +96,188 @@ typeCheckingMode = "basic"
 
 [tool.coverage.run]
 
-source = ["."]
+source = ["pypara"]
 
-##################
-## TOOL: flake8 ##
-##################
+################
+## TOOL: ruff ##
+################
 
-## Note: When this section was added, there was no pyproject.toml
-## support of flake8 which is a very disputed issue:
+## We use Ruff as the single source of truth for formatting and linting in this
+## codebase. All rules are enabled; deviations are documented in the ignore
+## configuration.
 ##
-## https://github.com/PyCQA/flake8/issues/234
+## Ignore lists are grouped as:
 ##
-## We are now using Flake8-pyproject flake8 plugin to use
-## `pyproject.toml`.
+## - Genuine Ignores: rules we permanently opt out of because they do not fit
+##   our coding standards.
+## - Deferred (Behaviour or Public API): rules which can only be satisfied by
+##   changing what the library does or how it is called. Each of these needs a
+##   deliberate change of its own which is announced in the changelog.
+## - Deferred (Typing of Public API): rules which can only be satisfied by
+##   changing type signatures seen by the consumers of the library. Each of
+##   these needs to be verified against the consumers' type checks.
+## - Short-Term TODOs: rules we intend to satisfy soon.
+##
+## The number of findings as of the time of writing is noted next to each
+## deferred rule.
+##
+## We also use:
+##
+## - Per-file ignores for cases where a rule is clearly not applicable to a
+##   specific file.
+## - Inline `# noqa:<rule>` only as a last resort. Each inline ignore must be
+##   rule-specific and justified in context.
 
-[tool.flake8]
+[tool.ruff]
 
-## Define error messages to be ignored:
+## Set the required version of ruff by pinning it to a specific version:
+##
+## This is the version provided by the Nix development shell. Rules come and go
+## between Ruff releases, therefore we want to attend the ignore configuration
+## deliberately whenever we upgrade.
+required-version = "==0.15.14"
+
+## Set line-length to 120 characters:
+line-length = 120
+
+## Set indent-width to 4 spaces:
+indent-width = 4
+
+## Make the default fix behaviour `false`:
+fix = false
+
+[tool.ruff.format]
+
+docstring-code-format = true
+
+[tool.ruff.lint]
+
+## Enable all rules, including the ones which will be added in future Ruff
+## releases.
+select = ["ALL"]
+
+## Ignore specific rules.
 ignore = [
-    "E266",  ## We want double hash to be allowed for comments.
-    "F811",  ## Still problem with @overload.
-    "T202",  ## We are not on Python 2.x.
-    "TC001", ## We will not use TYPE_CHECKING block for a while.
-    "TC002", ## We will not use TYPE_CHECKING block for a while.
-    "TC003", ## We will not use TYPE_CHECKING block for a while.
-    "TC006", ## Needs testing.
-    "D100",  ## We do not intend to add docstring to all definitions yet.
-    "D101",  ## We do not intend to add docstring to all definitions yet.
-    "D102",  ## We do not intend to add docstring to all definitions yet.
-    "D103",  ## We do not intend to add docstring to all definitions yet.
-    "D104",  ## We do not intend to add docstring to all definitions yet.
-    "D105",  ## We do not intend to add docstring to all definitions yet.
-    "D107",  ## We do not intend to add docstring to all definitions yet.
-    "D200",  ## No need to fit one-line docstrings on one line with quotes.
-    "D205",  ## We are starting with a blank line.
-    "D400",  ## Plugin is a little confused.
-    "D401",  ## We will be imperative later.
+  #####################
+  ## GENUINE IGNORES ##
+  #####################
+
+  ## This rule conflicts with the ruff formatting style we are using.
+  "COM812", ## https://docs.astral.sh/ruff/rules/missing-trailing-comma/
+
+  #######################################
+  ## DEFERRED: BEHAVIOUR OR PUBLIC API ##
+  #######################################
+
+  ## `Money.abs` and `Price.abs` are public methods. Renaming them breaks
+  ## consumers.
+  "A003", ##     4   https://docs.astral.sh/ruff/rules/builtin-attribute-shadowing/
+
+  ## Unused arguments are parts of public signatures: day count fraction
+  ## functions share a signature although not all of them use all arguments,
+  ## and operations on undefined monetary values disregard their operands by
+  ## definition.
+  "ARG001", ##    21   https://docs.astral.sh/ruff/rules/unused-function-argument/
+  "ARG002", ##    50   https://docs.astral.sh/ruff/rules/unused-method-argument/
+
+  ## Current date and time are taken from the local clock without timezone
+  ## information. Making them timezone-aware changes what consumers get.
+  "DTZ005", ##     1   https://docs.astral.sh/ruff/rules/call-datetime-now-without-tzinfo/
+  "DTZ011", ##     1   https://docs.astral.sh/ruff/rules/call-date-today/
+
+  ## Boolean arguments such as `strict` can be passed positionally. Making them
+  ## keyword-only breaks consumers who do so.
+  "FBT001", ##    13   https://docs.astral.sh/ruff/rules/boolean-type-hint-positional-argument/
+  "FBT002", ##    12   https://docs.astral.sh/ruff/rules/boolean-default-value-positional-argument/
+
+  ## `MonetaryOperationException` is a public name. Renaming it breaks
+  ## consumers.
+  "N818", ##     1   https://docs.astral.sh/ruff/rules/error-suffix-on-exception-name/
+
+  ## `DCC.interest` and `DCC.coupon` take more than five arguments. Reducing
+  ## them changes how these methods are called.
+  "PLR0913", ##     3   https://docs.astral.sh/ruff/rules/too-many-arguments/
+
+  ## Monetary value objects define equality but not a hash, hence they are not
+  ## hashable. Making them hashable is a new feature which needs to be designed
+  ## along with equality and inequality of money and price.
+  "PLW1641", ##     6   https://docs.astral.sh/ruff/rules/eq-without-hash/
+
+  ## Some invariants are checked with assertions, hence violations raise
+  ## `AssertionError`. Raising another error changes what consumers may catch.
+  "S101", ##     5   https://docs.astral.sh/ruff/rules/assert/
+
+  ## `FXRate.of` raises `ValueError` for arguments of wrong types. Raising
+  ## `TypeError` instead changes what consumers may catch.
+  "TRY004", ##     4   https://docs.astral.sh/ruff/rules/type-check-without-type-error/
+
+  ####################################
+  ## DEFERRED: TYPING OF PUBLIC API ##
+  ####################################
+
+  ## Arguments of `__eq__`-like methods and of `__exit__` are typed as `Any`.
+  "ANN401", ##     7   https://docs.astral.sh/ruff/rules/any-type/
+
+  ## `NaturalNumber`, `PositiveInteger` and `CurrencyRegistry` annotate the
+  ## return types of their `__new__` methods with their own names instead of
+  ## `Self`, and `CurrencyRegistry.__exit__` is annotated loosely.
+  "PYI034", ##     3   https://docs.astral.sh/ruff/rules/non-self-return-type/
+  "PYI036", ##     3   https://docs.astral.sh/ruff/rules/bad-exit-annotation/
+
+  ## Generic classes and functions are defined with explicit type variables.
+  ## The type parameter syntax (PEP 695) infers the variance of type variables,
+  ## which may differ from what is declared today.
+  "UP046", ##     5   https://docs.astral.sh/ruff/rules/non-pep695-generic-class/
+  "UP047", ##     6   https://docs.astral.sh/ruff/rules/non-pep695-generic-function/
+
+  ######################
+  ## SHORT-TERM TODOs ##
+  ######################
+
+  ## There are public methods and magic methods without docstrings. Many of
+  ## them are implementations of documented abstract methods.
+  "D102", ##   163   https://docs.astral.sh/ruff/rules/undocumented-public-method/
+  "D105", ##    35   https://docs.astral.sh/ruff/rules/undocumented-magic-method/
+
+  ## There are TODO comments without authors and links to issues.
+  "FIX002", ##    12   https://docs.astral.sh/ruff/rules/line-contains-todo/
+  "TD002",  ##    12   https://docs.astral.sh/ruff/rules/missing-todo-author/
+  "TD003",  ##    12   https://docs.astral.sh/ruff/rules/missing-todo-link/
 ]
 
-## Define files and directories to be excluded from checking:
-exclude = [
-    "__pycache__",
-    "__static",
-    ".cache",
-    ".eggs",
-    ".git",
-    ".mypy_cache",
-    "*.egg-info",
-    "*.py[codi]",
-    "build",
-    "dev",
-    "dist",
-]
+[tool.ruff.lint.isort]
+
+split-on-trailing-comma = false
+
+[tool.ruff.lint.mccabe]
 
 ## Defines maximum MCCABE complexity allowed (TODO: Gradually reduce to 5).
 max-complexity = 7
 
-## Defines the maximum line length.
-max-line-length = 120
+[tool.ruff.lint.pydocstyle]
 
-## Indicates that doctests to be run.
-doctests = true
+convention = "pep257"
 
-## Indicates that we want summary statistics of error messages, if any.
-statistics = true
+[tool.ruff.lint.per-file-ignores]
 
-## Set Python version (for flake8-typing-imports flake8 plugin):
-min_python_version = "3.10"
-
-##########################
-## PYLINT CONFIGURATION ##
-##########################
-
-[tool.pylint."messages control"]
-
-## Set the line length:
-max-line-length = 120
-
-# ## Allow some special names which occur often due to our domain:
-good-names = ["gt", "lt", "na", "of", "to"]
-
-# ## Allow some names defined by regular expressions:
-good-names-rgxs = [
-    "^[_abcdefghjkmnopqrstuvwxyz][_0-9]?$", ## Allow single letter or single letter followed by a single number (including underscore, excludign i,l).
-    "^[pqrx]s$",                            ## Allow plurals of some letters.
+"pypara/commons/zeitgeist.py" = [
+  "N812",    ## `Date`, `DateTime`, `Time` and `TimeDelta` are public aliases of standard library types.
+  "PLR2004", ## Calendar arithmetic uses numbers of months and days of week as they are.
 ]
-
-## Increase module line numbers:
-max-module-lines = 4096
-
-## Enable report summary:
-reports = true
-
-## Recurse into directories:
-recursive = true
-
-## Ignore some files:
-ignore = []
-
-## Enable all checks:
-enable = ["all"]
-
-## NOTE: Below list is compiled from a sample pylint run with all checks enabled.
-## We will attend this list on an ongoing basis up until we enable all but a
-## selected group of checks which we really want to ignore (REAL IGNORES). Such
-## checks are grouped on the top of the list.
-##
-## Disable checks selectively:
-disable = [
-    ##################
-    ## REAL IGNORES ##
-    ##################
-
-    ## There are some valid reasons that we duplicated code:
-    "duplicate-code",
-
-    ## Allow locally disabling some messages:
-    "locally-disabled",
-
-    ## Toggle once in a while to see what we suppressed:
-    "suppressed-message",
-
-    ####################
-    ## TO BE ATTENDED ##
-    ####################
-
-    "missing-function-docstring",             ## 46
-    "superfluous-parens",                     ## 24
-    "unused-argument",                        ## 22
-    "unnecessary-dunder-call",                ## 14
-    "fixme",                                  ## 12
-    "no-else-return",                         ## 11
-    "unidiomatic-typecheck",                  ## 8
-    "use-implicit-booleaness-not-comparison", ## 6
-    "too-many-public-methods",                ## 6
-    "unsubscriptable-object",                 ## 5
-    "unnecessary-ellipsis",                   ## 5
-    "unneeded-not",                           ## 4
-    "too-few-public-methods",                 ## 4
-    "raise-missing-from",                     ## 4
-    "no-else-raise",                          ## 4
-    "missing-module-docstring",               ## 4
-    "unused-variable",                        ## 2
-    "too-many-arguments",                     ## 2
-    "redefined-outer-name",                   ## 2
-    "missing-class-docstring",                ## 2
-    "consider-using-f-string",                ## 2
+"pypara/dcc.py" = [
+  "PLR2004", ## Day count arithmetic uses the numbers which conventions are named after as they are.
+]
+"tests/**/*.py" = [
+  "D102",    ## Names of tests and their helpers describe what they are for.
+  "D103",    ## Ditto.
+  "PLR2004", ## Tests compare results to literal values.
+  "S101",    ## Pytest requires assert statements for test assertions.
+]
+"tests/test_monetary_*.py" = [
+  "DTZ011", ## Tests use the current date as an arbitrary value date.
+]
+"tests/test_zeitgeist.py" = [
+  "DTZ001", ## Tests pin the behaviour of functions working with naive date/time values.
+  "DTZ005", ## Ditto.
+  "DTZ011", ## Ditto.
 ]

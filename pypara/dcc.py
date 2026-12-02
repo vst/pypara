@@ -1,14 +1,14 @@
-"""
-This module provides day-count convention definitions and functionality.
-"""
+"""This module provides day-count convention definitions and functionality."""
 
 __all__ = ["DCC", "DCCRegistry"]
 
 import calendar
+import contextlib
 import datetime
+from collections.abc import Callable, Iterable
 from decimal import Decimal
 from itertools import chain
-from typing import Callable, Dict, Iterable, List, NamedTuple, Optional, Set, Union
+from typing import NamedTuple
 
 from dateutil.relativedelta import relativedelta
 
@@ -18,19 +18,17 @@ from .currencies import Currencies, Currency
 from .monetary import Money
 
 #: Defines a type alias for day count fraction calculation functions.
-DCFC = Callable[[Date, Date, Date, Optional[Decimal]], Decimal]
+DCFC = Callable[[Date, Date, Date, Decimal | None], Decimal]
 
 
-def _as_ccys(codes: Set[str]) -> Set[Currency]:
-    """
-    Converts a set of currency codes to a set of currencies.
-    """
+def _as_ccys(codes: set[str]) -> set[Currency]:
+    """Convert a set of currency codes to a set of currencies."""
     return {Currencies[c] for c in codes}
 
 
 def _get_date_range(start: Date, end: Date) -> Iterable[Date]:
     """
-    Returns a generator of dates falling into range within the given period (``end`` is exclusive).
+    Return a generator of dates falling into range within the given period (``end`` is exclusive).
 
     :param start: The start date of the period.
     :param end: The end date of the period.
@@ -42,7 +40,7 @@ def _get_date_range(start: Date, end: Date) -> Iterable[Date]:
 
 def _get_actual_day_count(start: Date, end: Date) -> int:
     """
-    Counts the actual number of days in the given period.
+    Count the actual number of days in the given period.
 
     :param start: The start date of the period.
     :param end: The end date of the period.
@@ -57,9 +55,7 @@ def _get_actual_day_count(start: Date, end: Date) -> int:
 
 
 def _has_leap_day(start: Date, end: Date) -> bool:
-    """
-    Indicates if the range has any leap day.
-    """
+    """Indicate if the range has any leap day."""
     ## Get all leap years:
     years = {year for year in range(start.year, end.year + 1) if calendar.isleap(year)}
 
@@ -78,41 +74,39 @@ def _has_leap_day(start: Date, end: Date) -> bool:
 
 
 def _is_last_day_of_month(date: Date) -> bool:
-    """
-    Indicates if the date is the last day of the month.
-    """
+    """Indicate if the date is the last day of the month."""
     return date.day == calendar.monthrange(date.year, date.month)[1]
 
 
-def _last_payment_date(start: Date, asof: Date, frequency: Union[int, Decimal], eom: Optional[int] = None) -> Date:
+def _last_payment_date(start: Date, asof: Date, frequency: int | Decimal, eom: int | None = None) -> Date:
     """
-    Returns the last coupon payment date.
+    Return the last coupon payment date.
 
-    >>> _last_payment_date(datetime.date(2014,  1,  1), datetime.date(2015, 12, 31), 1)
+    >>> _last_payment_date(datetime.date(2014, 1, 1), datetime.date(2015, 12, 31), 1)
     datetime.date(2015, 1, 1)
 
-    >>> _last_payment_date(datetime.date(2015,  1,  1), datetime.date(2015, 12, 31), 1)
+    >>> _last_payment_date(datetime.date(2015, 1, 1), datetime.date(2015, 12, 31), 1)
     datetime.date(2015, 1, 1)
 
-    >>> _last_payment_date(datetime.date(2014,  1,  1), datetime.date(2015, 12, 31), 2)
+    >>> _last_payment_date(datetime.date(2014, 1, 1), datetime.date(2015, 12, 31), 2)
     datetime.date(2015, 7, 1)
 
-    >>> _last_payment_date(datetime.date(2014,  1,  1), datetime.date(2015,  8, 31), 2)
+    >>> _last_payment_date(datetime.date(2014, 1, 1), datetime.date(2015, 8, 31), 2)
     datetime.date(2015, 7, 1)
 
-    >>> _last_payment_date(datetime.date(2014,  1,  1), datetime.date(2015,  4, 30), 2)
+    >>> _last_payment_date(datetime.date(2014, 1, 1), datetime.date(2015, 4, 30), 2)
     datetime.date(2015, 1, 1)
 
-    >>> _last_payment_date(datetime.date(2014,  6,  1), datetime.date(2015,  4, 30), 1)
+    >>> _last_payment_date(datetime.date(2014, 6, 1), datetime.date(2015, 4, 30), 1)
     datetime.date(2014, 6, 1)
 
-    >>> _last_payment_date(datetime.date(2008,  7,  7), datetime.date(2015, 10,  6), 4)
+    >>> _last_payment_date(datetime.date(2008, 7, 7), datetime.date(2015, 10, 6), 4)
     datetime.date(2015, 7, 7)
 
-    >>> _last_payment_date(datetime.date(2014, 12,  9), datetime.date(2015, 12,  4), 1)
+    >>> _last_payment_date(datetime.date(2014, 12, 9), datetime.date(2015, 12, 4), 1)
     datetime.date(2014, 12, 9)
 
-    >>> _last_payment_date(datetime.date(2012, 12, 15), datetime.date(2016,  1,  6), 2)
+    >>> _last_payment_date(datetime.date(2012, 12, 15), datetime.date(2016, 1, 6), 2)
     datetime.date(2015, 12, 15)
 
     >>> _last_payment_date(datetime.date(2012, 12, 15), datetime.date(2015, 12, 31), 2)
@@ -131,7 +125,7 @@ def _last_payment_date(start: Date, asof: Date, frequency: Union[int, Decimal], 
     c_day, c_month, c_year = asof.day, asof.month, asof.year
 
     ## Get the payment schedule:
-    schedule = sorted([i > 0 and i or 12 for i in sorted([(i + s_month) % 12 for i in range(0, 12, period)])])
+    schedule = sorted([(i > 0 and i) or 12 for i in sorted([(i + s_month) % 12 for i in range(0, 12, period)])])
 
     ## Filter out previous:
     future = [month for month in schedule if (month < c_month) or (month == c_month and eom <= c_day)]
@@ -147,14 +141,14 @@ def _last_payment_date(start: Date, asof: Date, frequency: Union[int, Decimal], 
     return _construct_date(p_year, p_month, eom)
 
 
-def _next_payment_date(start: Date, frequency: Union[int, Decimal], eom: Optional[int] = None) -> Date:
+def _next_payment_date(start: Date, frequency: int | Decimal, eom: int | None = None) -> Date:
     """
-    Returns the last coupon payment date.
+    Return the last coupon payment date.
 
-    >>> _next_payment_date(datetime.date(2014,  1,  1), 1, None)
+    >>> _next_payment_date(datetime.date(2014, 1, 1), 1, None)
     datetime.date(2015, 1, 1)
 
-    >>> _next_payment_date(datetime.date(2014,  1,  1), 1, 15)
+    >>> _next_payment_date(datetime.date(2014, 1, 1), 1, 15)
     datetime.date(2015, 1, 15)
     """
     ## Get the number of months to move forward:
@@ -165,51 +159,43 @@ def _next_payment_date(start: Date, frequency: Union[int, Decimal], eom: Optiona
 
     ## Do we have any end of month?
     if eom:
-        try:
+        with contextlib.suppress(ValueError):
             nextdate = nextdate.replace(day=eom)
-        except ValueError:
-            pass
 
     ## Done, return:
     return nextdate
 
 
 def _construct_date(year: int, month: int, day: int) -> Date:
-    """
-    Constructs and returns date safely.
-    """
+    """Construct and return date safely."""
     if year <= 0 or month <= 0 or day <= 0:
-        raise ValueError("year, month and day must be greater than 0.")
+        msg = "year, month and day must be greater than 0."
+        raise ValueError(msg)
     try:
         return datetime.date(year, month, day)
     except ValueError as exc:
         if str(exc) == "day is out of range for month":
             return _construct_date(year, month, day - 1)
-        else:
-            raise exc
+        raise
 
 
 class DCC(NamedTuple):
-    """
-    Defines a day count convention model.
-    """
+    """Defines a day count convention model."""
 
     #: Defines the name of the day count convention.
     name: str
 
     #: Defines a set of alternative names of the day count convention.
-    altnames: Set[str]
+    altnames: set[str]
 
     #: Defines a set of currencies which are known to use this convention by default.
-    currencies: Set[Currency]
+    currencies: set[Currency]
 
     #: Defines the day count fraction calculation method function.
     calculate_fraction_method: DCFC
 
-    def calculate_fraction(self, start: Date, asof: Date, end: Date, freq: Optional[Decimal] = None) -> Decimal:
-        """
-        Calculates the day count fraction based on the underlying methodology after performing some general checks.
-        """
+    def calculate_fraction(self, start: Date, asof: Date, end: Date, freq: Decimal | None = None) -> Decimal:
+        """Calculate the day count fraction based on the underlying methodology after performing some general checks."""
         ## Checks if dates are provided properly:
         if not start <= asof <= end:
             ## Nope, return 0:
@@ -218,18 +204,13 @@ class DCC(NamedTuple):
         ## Cool, we can proceed with calculation based on the methodology:
         return self[3](start, asof, end, freq)
 
-    def calculate_daily_fraction(self, start: Date, asof: Date, end: Date, freq: Optional[Decimal] = None) -> Decimal:
-        """
-        Calculates daily fraction.
-        """
+    def calculate_daily_fraction(self, start: Date, asof: Date, end: Date, freq: Decimal | None = None) -> Decimal:
+        """Calculate daily fraction."""
         ## Get t-1 for asof:
         asof_minus_1 = asof - datetime.timedelta(days=1)
 
         ## Get the yesterday's factor:
-        if asof_minus_1 < start:
-            yfact = ZERO
-        else:
-            yfact = self.calculate_fraction_method(start, asof_minus_1, end, freq)
+        yfact = ZERO if asof_minus_1 < start else self.calculate_fraction_method(start, asof_minus_1, end, freq)
 
         ## Get today's factor:
         tfact = self.calculate_fraction_method(start, asof, end, freq)
@@ -243,12 +224,10 @@ class DCC(NamedTuple):
         rate: Decimal,
         start: Date,
         asof: Date,
-        end: Optional[Date] = None,
-        freq: Optional[Decimal] = None,
+        end: Date | None = None,
+        freq: Decimal | None = None,
     ) -> Money:
-        """
-        Calculates the accrued interest.
-        """
+        """Calculate the accrued interest."""
         return principal * rate * self.calculate_fraction(start, asof, end or asof, freq)
 
     def coupon(
@@ -258,11 +237,11 @@ class DCC(NamedTuple):
         start: Date,
         asof: Date,
         end: Date,
-        freq: Union[int, Decimal],
-        eom: Optional[int] = None,
+        freq: int | Decimal,
+        eom: int | None = None,
     ) -> Money:
         """
-        Calculates the accrued interest for the coupon payment.
+        Calculate the accrued interest for the coupon payment.
 
         This method is primarily used for bond coupon accruals which assumes the start date to be the first of regular
         payment schedules.
@@ -293,29 +272,24 @@ class DCCRegistryMachinery:
     """
 
     def __init__(self) -> None:
-        """
-        Initializes the registry.
-        """
+        """Initialize the registry."""
         ## Define the main registry buffer:
-        self._buffer_main: Dict[str, DCC] = {}
+        self._buffer_main: dict[str, DCC] = {}
 
         ## Defines the registry buffer for alternative DCC names:
-        self._buffer_altn: Dict[str, DCC] = {}
+        self._buffer_altn: dict[str, DCC] = {}
 
     def _is_registered(self, name: str) -> bool:
-        """
-        Checks if the given name is ever registered before.
-        """
+        """Check if the given name is ever registered before."""
         return name in self._buffer_main or name in self._buffer_altn
 
     def register(self, dcc: DCC) -> None:
-        """
-        Attempts to register the given day count convention.
-        """
+        """Attempt to register the given day count convention."""
         ## Check if the main name is ever registered before:
         if self._is_registered(dcc.name):
             ## Yep, raise a TypeError:
-            raise TypeError(f"Day count convention '{dcc.name}' is already registered")
+            msg = f"Day count convention '{dcc.name}' is already registered"
+            raise TypeError(msg)
 
         ## Add to the main buffer:
         self._buffer_main[dcc.name] = dcc
@@ -325,20 +299,19 @@ class DCCRegistryMachinery:
             ## Check if the name is ever registered:
             if self._is_registered(name):
                 ## Yep, raise a TypeError:
-                raise TypeError(f"Day count convention '{dcc.name}' is already registered")
+                msg = f"Day count convention '{dcc.name}' is already registered"
+                raise TypeError(msg)
 
             ## Register to the alternative buffer:
             self._buffer_altn[name] = dcc
 
-    def _find_strict(self, name: str) -> Optional[DCC]:
-        """
-        Attempts to find the day count convention by the given name.
-        """
+    def _find_strict(self, name: str) -> DCC | None:
+        """Attempt to find the day count convention by the given name."""
         return self._buffer_main.get(name) or self._buffer_altn.get(name)
 
-    def find(self, name: str) -> Optional[DCC]:
+    def find(self, name: str) -> DCC | None:
         """
-        Attempts to find the day count convention by the given name.
+        Attempt to find the day count convention by the given name.
 
         Note that all day count conventions are registered under stripped, uppercase names. Therefore,
         the implementation will first attempt to find by given name as is. If it can not find it, it will
@@ -347,14 +320,12 @@ class DCCRegistryMachinery:
         return self._find_strict(name) or self._find_strict(name.strip().upper())
 
     @property
-    def registry(self) -> List[DCC]:
-        """
-        Returns the main registry values.
-        """
+    def registry(self) -> list[DCC]:
+        """Returns the main registry values."""
         return list(self._buffer_main.values())
 
     @property
-    def table(self) -> Dict[str, DCC]:
+    def table(self) -> dict[str, DCC]:
         """
         Returns a lookup table for available day count conventions.
 
@@ -404,9 +375,9 @@ class DCCRegistryMachinery:
 DCCRegistry = DCCRegistryMachinery()
 
 
-def dcc(name: str, altnames: Optional[Set[str]] = None, ccys: Optional[Set[Currency]] = None) -> Callable[[DCFC], DCFC]:
+def dcc(name: str, altnames: set[str] | None = None, ccys: set[Currency] | None = None) -> Callable[[DCFC], DCFC]:
     """
-    Registers a day count fraction calculator under the given names and alternative names (if any).
+    Register a day count fraction calculator under the given names and alternative names (if any).
 
     :param name: The name of the day count convention.
     :param altnames: A set of alternative names of the day count convention, if any.
@@ -416,7 +387,7 @@ def dcc(name: str, altnames: Optional[Set[str]] = None, ccys: Optional[Set[Curre
 
     def register_and_return_dcfc(func: DCFC) -> DCFC:
         """
-        Registers the given day count fraction calculator and returns it.
+        Register the given day count fraction calculator and return it.
 
         :param func: Day count fraction calculation function to be registered.
         :return: Registered day count fraction calculation function.
@@ -428,7 +399,7 @@ def dcc(name: str, altnames: Optional[Set[str]] = None, ccys: Optional[Set[Curre
         DCCRegistry.register(dcc)
 
         ## Attach the dcc instance to the day count fraction calculation function (for whatever it is worth):
-        setattr(func, "__dcc", dcc)  # noqa: B010
+        setattr(func, "__dcc", dcc)
 
         ## Done, return the function (if above statement did not raise any exceptions):
         return func
@@ -437,9 +408,9 @@ def dcc(name: str, altnames: Optional[Set[str]] = None, ccys: Optional[Set[Curre
 
 
 @dcc("Act/Act", {"Actual/Actual", "Actual/Actual (ISDA)"})
-def dcfc_act_act(start: Date, asof: Date, end: Date, freq: Optional[Decimal] = None) -> Decimal:
+def dcfc_act_act(start: Date, asof: Date, end: Date, freq: Decimal | None = None) -> Decimal:
     """
-    Computes the day count fraction for "Act/Act" convention.
+    Compute the day count fraction for "Act/Act" convention.
 
     :param start: The start date of the period.
     :param asof: The date which the day count fraction to be calculated as of.
@@ -464,7 +435,7 @@ def dcfc_act_act(start: Date, asof: Date, end: Date, freq: Optional[Decimal] = N
     years = {year: calendar.isleap(year) for year in range(start.year, asof.year + 1)}
 
     ## Define the buffer of days for the day count. The former is for non-leap years, the latter for leap years:
-    buffer: List[int] = [0, 0]
+    buffer: list[int] = [0, 0]
 
     ## Iterate over the date range and count:
     for date in _get_date_range(start, asof):
@@ -481,9 +452,9 @@ def dcfc_act_act(start: Date, asof: Date, end: Date, freq: Optional[Decimal] = N
 
 
 @dcc("Act/Act (ICMA)", {"Actual/Actual (ICMA)", "ISMA-99", "Act/Act (ISMA)"})
-def dcfc_act_act_icma(start: Date, asof: Date, end: Date, freq: Optional[Decimal] = None) -> Decimal:
+def dcfc_act_act_icma(start: Date, asof: Date, end: Date, freq: Decimal | None = None) -> Decimal:
     """
-    Computes the day count fraction for "Act/Act (ICMA)" convention.
+    Compute the day count fraction for "Act/Act (ICMA)" convention.
 
     :param start: The start date of the period.
     :param asof: The date which the day count fraction to be calculated as of.
@@ -509,9 +480,9 @@ def dcfc_act_act_icma(start: Date, asof: Date, end: Date, freq: Optional[Decimal
     {"Actual/360", "French", "360"},
     _as_ccys({"AUD", "CAD", "CHF", "EUR", "USD", "DKK", "CZK", "HUF", "SEK", "IDR", "NOK", "JPY", "NZD", "THB"}),
 )
-def dcfc_act_360(start: Date, asof: Date, end: Date, freq: Optional[Decimal] = None) -> Decimal:
+def dcfc_act_360(start: Date, asof: Date, end: Date, freq: Decimal | None = None) -> Decimal:
     """
-    Computes the day count fraction for "Act/360" convention.
+    Compute the day count fraction for "Act/360" convention.
 
     :param start: The start date of the period.
     :param end: The end date of the period.
@@ -534,9 +505,9 @@ def dcfc_act_360(start: Date, asof: Date, end: Date, freq: Optional[Decimal] = N
 
 
 @dcc("Act/365F", {"Actual/365 Fixed", "English", "365"}, _as_ccys({"GBP", "HKD", "INR", "PLN", "SGD", "ZAR", "MYR"}))
-def dcfc_act_365_f(start: Date, asof: Date, end: Date, freq: Optional[Decimal] = None) -> Decimal:
+def dcfc_act_365_f(start: Date, asof: Date, end: Date, freq: Decimal | None = None) -> Decimal:
     """
-    Computes the day count fraction for the "Act/365F" convention.
+    Compute the day count fraction for the "Act/365F" convention.
 
     :param start: The start date of the period.
     :param asof: The date which the day count fraction to be calculated as of.
@@ -560,9 +531,9 @@ def dcfc_act_365_f(start: Date, asof: Date, end: Date, freq: Optional[Decimal] =
 
 
 @dcc("Act/365A", {"Actual/365 Actual"})
-def dcfc_act_365_a(start: Date, asof: Date, end: Date, freq: Optional[Decimal] = None) -> Decimal:
+def dcfc_act_365_a(start: Date, asof: Date, end: Date, freq: Decimal | None = None) -> Decimal:
     """
-    Computes the day count fraction for the "Act/365A" convention.
+    Compute the day count fraction for the "Act/365A" convention.
 
     :param start: The start date of the period.
     :param asof: The date which the day count fraction to be calculated as of.
@@ -586,9 +557,9 @@ def dcfc_act_365_a(start: Date, asof: Date, end: Date, freq: Optional[Decimal] =
 
 
 @dcc("Act/365L", {"Actual/365 Leap Year"})
-def dcfc_act_365_l(start: Date, asof: Date, end: Date, freq: Optional[Decimal] = None) -> Decimal:
+def dcfc_act_365_l(start: Date, asof: Date, end: Date, freq: Decimal | None = None) -> Decimal:
     """
-    Computes the day count fraction for the "Act/365L" convention.
+    Compute the day count fraction for the "Act/365L" convention.
 
     :param start: The start date of the period.
     :param asof: The date which the day count fraction to be calculated as of.
@@ -612,9 +583,9 @@ def dcfc_act_365_l(start: Date, asof: Date, end: Date, freq: Optional[Decimal] =
 
 
 @dcc("NL/365", {"Actual/365 No Leap Year", "NL365"})
-def dcfc_nl_365(start: Date, asof: Date, end: Date, freq: Optional[Decimal] = None) -> Decimal:
+def dcfc_nl_365(start: Date, asof: Date, end: Date, freq: Decimal | None = None) -> Decimal:
     """
-    Computes the day count fraction for the "NL/365" convention.
+    Compute the day count fraction for the "NL/365" convention.
 
     :param start: The start date of the period.
     :param asof: The date which the day count fraction to be calculated as of.
@@ -638,9 +609,9 @@ def dcfc_nl_365(start: Date, asof: Date, end: Date, freq: Optional[Decimal] = No
 
 
 @dcc("30/360 ISDA", {"30/360 US Municipal", "Bond Basis"})
-def dcfc_30_360_isda(start: Date, asof: Date, end: Date, freq: Optional[Decimal] = None) -> Decimal:
+def dcfc_30_360_isda(start: Date, asof: Date, end: Date, freq: Decimal | None = None) -> Decimal:
     """
-    Computes the day count fraction for the "30/360 ISDA" convention.
+    Compute the day count fraction for the "30/360 ISDA" convention.
 
     :param start: The start date of the period.
     :param asof: The date which the day count fraction to be calculated as of.
@@ -676,9 +647,9 @@ def dcfc_30_360_isda(start: Date, asof: Date, end: Date, freq: Optional[Decimal]
 
 
 @dcc("30E/360", {"30/360 ISMA", "30/360 European", "30S/360 Special German", "Eurobond Basis"})
-def dcfc_30_e_360(start: Date, asof: Date, end: Date, freq: Optional[Decimal] = None) -> Decimal:
+def dcfc_30_e_360(start: Date, asof: Date, end: Date, freq: Decimal | None = None) -> Decimal:
     """
-    Computes the day count fraction for the "30E/360" convention.
+    Compute the day count fraction for the "30E/360" convention.
 
     :param start: The start date of the period.
     :param asof: The date which the day count fraction to be calculated as of.
@@ -714,9 +685,9 @@ def dcfc_30_e_360(start: Date, asof: Date, end: Date, freq: Optional[Decimal] = 
 
 
 @dcc("30E+/360")
-def dcfc_30_e_plus_360(start: Date, asof: Date, end: Date, freq: Optional[Decimal] = None) -> Decimal:
+def dcfc_30_e_plus_360(start: Date, asof: Date, end: Date, freq: Decimal | None = None) -> Decimal:
     """
-    Computes the day count fraction for the "30E+/360" convention.
+    Compute the day count fraction for the "30E+/360" convention.
 
     :param start: The start date of the period.
     :param asof: The date which the day count fraction to be calculated as of.
@@ -753,9 +724,9 @@ def dcfc_30_e_plus_360(start: Date, asof: Date, end: Date, freq: Optional[Decima
 
 
 @dcc("30/360 German", {"30E/360 ISDA"})
-def dcfc_30_360_german(start: Date, asof: Date, end: Date, freq: Optional[Decimal] = None) -> Decimal:
+def dcfc_30_360_german(start: Date, asof: Date, end: Date, freq: Decimal | None = None) -> Decimal:
     """
-    Computes the day count fraction.
+    Compute the day count fraction.
 
     :param start: The start date of the period.
     :param asof: The date which the day count fraction to be calculated as of.
@@ -776,16 +747,10 @@ def dcfc_30_360_german(start: Date, asof: Date, end: Date, freq: Optional[Decima
     Decimal('1.33055555555556')
     """
     ## Get the new start date, if required:
-    if start.day == 31 or (start.month == 2 and _is_last_day_of_month(start)):
-        d1 = 30
-    else:
-        d1 = start.day
+    d1 = 30 if start.day == 31 or (start.month == 2 and _is_last_day_of_month(start)) else start.day
 
     ## Get the new asof date, if required:
-    if asof.day == 31 or (asof.month == 2 and _is_last_day_of_month(asof) and end != asof):
-        d2 = 30
-    else:
-        d2 = asof.day
+    d2 = 30 if asof.day == 31 or (asof.month == 2 and _is_last_day_of_month(asof) and end != asof) else asof.day
 
     ## Compute number of days:
     nod = (d2 - d1) + 30 * (asof.month - start.month) + 360 * (asof.year - start.year)
@@ -795,9 +760,9 @@ def dcfc_30_360_german(start: Date, asof: Date, end: Date, freq: Optional[Decima
 
 
 @dcc("30/360 US", {"30U/360", "30US/360"})
-def dcfc_30_360_us(start: Date, asof: Date, end: Date, freq: Optional[Decimal] = None) -> Decimal:
+def dcfc_30_360_us(start: Date, asof: Date, end: Date, freq: Decimal | None = None) -> Decimal:
     """
-    Computes the day count fraction for the "30/360 US" convention.
+    Compute the day count fraction for the "30/360 US" convention.
 
     :param start: The start date of the period.
     :param asof: The date which the day count fraction to be calculated as of.

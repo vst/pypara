@@ -1,6 +1,9 @@
+"""This module provides functional programming helpers."""
+
 __all__ = ["identity"]
 
-from typing import Iterable, List, TypeVar
+from collections.abc import Iterable
+from typing import TypeVar
 
 #: A named, generic type variable.
 _T = TypeVar("_T")
@@ -8,7 +11,7 @@ _T = TypeVar("_T")
 
 def identity(x: _T) -> _T:
     """
-    Provides the identity function.
+    Provide the identity function.
 
     :param x: Any value of the generic type.
     :return: The value consumed.
@@ -19,9 +22,9 @@ def identity(x: _T) -> _T:
     return x
 
 
-def chunk(lst: List[_T], n: int) -> Iterable[List[_T]]:
+def chunk(lst: list[_T], n: int) -> Iterable[list[_T]]:
     """
-    Splits given list in chunks of given size and returns them in an iterable.
+    Split given list in chunks of given size and return them in an iterable.
 
     :param lst: List of items.
     :param n: Chunks size.
@@ -39,4 +42,4 @@ def chunk(lst: List[_T], n: int) -> Iterable[List[_T]]:
     [[1, 2], [3, 4], [5]]
     """
     for x in range(0, len(lst), n):
-        yield lst[x : x + n]  # noqa: E203
+        yield lst[x : x + n]

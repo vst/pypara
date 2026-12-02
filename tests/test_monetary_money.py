@@ -1,3 +1,5 @@
+"""Tests money value objects."""
+
 import datetime
 from decimal import Decimal
 
@@ -11,10 +13,10 @@ eur = Currencies["EUR"]
 usd = Currencies["USD"]
 
 ## Defines some Decimal quantities:
-zero = Decimal("0")
+zero = Decimal(0)
 half = Decimal("0.5")
-one = Decimal("1")
-two = Decimal("2")
+one = Decimal(1)
+two = Decimal(2)
 
 ## Define some dates:
 today = datetime.date.today()
@@ -96,13 +98,13 @@ def test_to_float() -> None:
     with pytest.raises(TypeError):
         Money.na().as_float()
     assert Money.of(usd, half, today).as_float() == 0.5
-    assert type(Money.of(usd, half, today).as_float()) == float
+    assert type(Money.of(usd, half, today).as_float()) is float
 
     ## With overload:
     with pytest.raises(TypeError):
         float(Money.na())
     assert float(Money.of(usd, half, today)) == 0.5
-    assert type(float(Money.of(usd, half, today))) == float
+    assert type(float(Money.of(usd, half, today))) is float
 
 
 def test_to_integer() -> None:
@@ -110,13 +112,13 @@ def test_to_integer() -> None:
     with pytest.raises(TypeError):
         int(Money.na())
     assert int(Money.of(usd, half, today)) == 0
-    assert type(int(Money.of(usd, half, today))) == int
+    assert type(int(Money.of(usd, half, today))) is int
 
     ## With overload:
     with pytest.raises(TypeError):
         Money.na().as_integer()
     assert Money.of(usd, half, today).as_integer() == 0
-    assert type(Money.of(usd, half, today).as_integer()) == int
+    assert type(Money.of(usd, half, today).as_integer()) is int
 
 
 def test_abs() -> None:
@@ -181,16 +183,16 @@ def test_round() -> None:
     assert round(Money.of(usd, Decimal("1.545"), today), 2) == Money.of(usd, Decimal("1.54"), today)
 
     ## Extras:
-    assert round(Money.of(usd, Decimal("0.545"), today), 0) == Money.of(usd, Decimal("1"), today)
-    assert round(Money.of(usd, Decimal("1.545"), today), 0) == Money.of(usd, Decimal("2"), today)
+    assert round(Money.of(usd, Decimal("0.545"), today), 0) == Money.of(usd, Decimal(1), today)
+    assert round(Money.of(usd, Decimal("1.545"), today), 0) == Money.of(usd, Decimal(2), today)
     assert round(Money.of(usd, Decimal("0.545"), today), 1) == Money.of(usd, Decimal("0.5"), today)
     assert round(Money.of(usd, Decimal("1.545"), today), 1) == Money.of(usd, Decimal("1.5"), today)
     assert round(Money.of(usd, Decimal("0.45"), today), 1) == Money.of(usd, Decimal("0.4"), today)
     assert round(Money.of(usd, Decimal("1.45"), today), 1) == Money.of(usd, Decimal("1.4"), today)
 
     ## TODO: Following two are not really what round function signature says. mypy can't detect it!
-    assert round(Money.of(usd, Decimal("1.4"), today)) == Money.of(usd, Decimal("1"), today)
-    assert round(Money.of(usd, Decimal("1.5"), today)) == Money.of(usd, Decimal("2"), today)
+    assert round(Money.of(usd, Decimal("1.4"), today)) == Money.of(usd, Decimal(1), today)
+    assert round(Money.of(usd, Decimal("1.5"), today)) == Money.of(usd, Decimal(2), today)
 
 
 def test_addition() -> None:
@@ -233,7 +235,7 @@ def test_scalar_addition() -> None:
     ## Extras:
     assert Money.of(usd, zero, today).scalar_add(0.5) == Money.of(usd, half, today)
     assert Money.of(usd, zero, today).scalar_add(Decimal("0.05")) == Money.of(usd, Decimal("0.05"), today)
-    assert Money.of(usd, zero, today).scalar_add(Decimal("0.005")) == Money.of(usd, Decimal("0"), today)
+    assert Money.of(usd, zero, today).scalar_add(Decimal("0.005")) == Money.of(usd, Decimal(0), today)
     assert Money.of(usd, zero, today).scalar_add(Decimal("0.015")) == Money.of(usd, Decimal("0.02"), today)
 
 
@@ -281,7 +283,7 @@ def test_scalar_subtraction() -> None:
     ## Extras:
     assert Money.of(usd, zero, today).scalar_subtract(0.5) == Money.of(usd, -half, today)
     assert Money.of(usd, zero, today).scalar_subtract(Decimal("0.05")) == -Money.of(usd, Decimal("0.05"), today)
-    assert Money.of(usd, zero, today).scalar_subtract(Decimal("0.005")) == -Money.of(usd, Decimal("0"), today)
+    assert Money.of(usd, zero, today).scalar_subtract(Decimal("0.005")) == -Money.of(usd, Decimal(0), today)
     assert Money.of(usd, zero, today).scalar_subtract(Decimal("0.015")) == -Money.of(usd, Decimal("0.02"), today)
 
 
@@ -342,10 +344,10 @@ def test_division() -> None:
     assert Money.of(usd, -one, today) / 0 == Money.na()
 
     ## Extras
-    assert Money.of(usd, one, today).divide(Decimal("10")) == Money.of(usd, Decimal("0.10"), today)
-    assert Money.of(usd, one, today).divide(Decimal("50")) == Money.of(usd, Decimal("0.02"), today)
-    assert Money.of(usd, one, today).divide(Decimal("100")) == Money.of(usd, Decimal("0.01"), today)
-    assert Money.of(usd, one, today).divide(Decimal("1000")) == Money.of(usd, Decimal("0.00"), today)
+    assert Money.of(usd, one, today).divide(Decimal(10)) == Money.of(usd, Decimal("0.10"), today)
+    assert Money.of(usd, one, today).divide(Decimal(50)) == Money.of(usd, Decimal("0.02"), today)
+    assert Money.of(usd, one, today).divide(Decimal(100)) == Money.of(usd, Decimal("0.01"), today)
+    assert Money.of(usd, one, today).divide(Decimal(1000)) == Money.of(usd, Decimal("0.00"), today)
 
 
 def test_floor_division() -> None:
@@ -377,8 +379,8 @@ def test_floor_division() -> None:
     assert Money.of(usd, -one, today) // 0 == Money.na()
 
     ## Extras
-    assert Money.of(usd, Decimal("10"), today).floor_divide(Decimal("10")) == Money.of(usd, Decimal("1.00"), today)
-    assert Money.of(usd, Decimal("10"), today).floor_divide(Decimal("11")) == Money.of(usd, Decimal("0.00"), today)
+    assert Money.of(usd, Decimal(10), today).floor_divide(Decimal(10)) == Money.of(usd, Decimal("1.00"), today)
+    assert Money.of(usd, Decimal(10), today).floor_divide(Decimal(11)) == Money.of(usd, Decimal("0.00"), today)
 
 
 def test_comparisons() -> None:
@@ -442,7 +444,7 @@ def test_type_guard() -> None:
     assert not Money.is_some(none)
 
     with pytest.raises(AttributeError) as exc:
-        none.ccy  # type: ignore[attr-defined]  # pylint: disable=[no-member,pointless-statement]
+        _ = none.ccy  # type: ignore[attr-defined]
 
     assert str(exc.value) == "'NoneMoney' object has no attribute 'ccy'"
 

@@ -1,12 +1,11 @@
-"""
-This module provides definitions and functionality related to foreign-exchange conversions.
-"""
+"""This module provides definitions and functionality related to foreign-exchange conversions."""
 
 __all__ = ["FXRate", "FXRateLookupError", "FXRateService"]
 
 from abc import ABCMeta, abstractmethod
+from collections.abc import Iterable
 from decimal import Decimal
-from typing import Iterable, NamedTuple, Optional, Tuple
+from typing import NamedTuple, Optional
 
 from .commons.numbers import ONE, ZERO
 from .commons.zeitgeist import Date
@@ -14,14 +13,10 @@ from .currencies import Currency
 
 
 class FXRateLookupError(LookupError):
-    """
-    Provides an exception indicating that the foreign exchange rate is not found.
-    """
+    """Provides an exception indicating that the foreign exchange rate is not found."""
 
     def __init__(self, ccy1: Currency, ccy2: Currency, asof: Date) -> None:
-        """
-        Initializes the foreign exchange rate lookup error.
-        """
+        """Initialize the foreign exchange rate lookup error."""
         ## Keep the slots:
         self.ccy1 = ccy1
         self.ccy2 = ccy2
@@ -80,7 +75,7 @@ class FXRate(NamedTuple):
 
     def __invert__(self) -> "FXRate":
         """
-        Returns the inverted foreign exchange rate.
+        Return the inverted foreign exchange rate.
 
         >>> import datetime
         >>> from decimal import Decimal
@@ -95,7 +90,7 @@ class FXRate(NamedTuple):
     @classmethod
     def of(cls, ccy1: Currency, ccy2: Currency, date: Date, value: Decimal) -> "FXRate":
         """
-        Creates and returns an FX rate instance by validating arguments.
+        Create and return an FX rate instance by validating arguments.
 
         >>> import datetime
         >>> from decimal import Decimal
@@ -107,41 +102,45 @@ class FXRate(NamedTuple):
         """
         ## All argument must be of the respective specified type:
         if not isinstance(ccy1, Currency):
-            raise ValueError("CCY/1 must be of type `Currency`.")
+            msg = "CCY/1 must be of type `Currency`."
+            raise ValueError(msg)
         if not isinstance(ccy2, Currency):
-            raise ValueError("CCY/2 must be of type `Currency`.")
+            msg = "CCY/2 must be of type `Currency`."
+            raise ValueError(msg)
         if not isinstance(ccy1, Currency):
-            raise ValueError("FX rate value must be of type `Decimal`.")
+            msg = "FX rate value must be of type `Decimal`."
+            raise ValueError(msg)
         if not isinstance(ccy1, Currency):
-            raise ValueError("FX rate date must be of type `date`.")
+            msg = "FX rate date must be of type `date`."
+            raise ValueError(msg)
 
         ## Check the value:
         if value <= ZERO:
-            raise ValueError("FX rate value can not be equal to or less than `zero`.")
+            msg = "FX rate value can not be equal to or less than `zero`."
+            raise ValueError(msg)
 
         ## Check consistency:
         if ccy1 == ccy2 and value != ONE:
-            raise ValueError("FX rate to the same currency must be `one`.")
+            msg = "FX rate to the same currency must be `one`."
+            raise ValueError(msg)
 
         ## Create and return the FX rate instance:
         return cls(ccy1, ccy2, date, value)
 
 
 class FXRateService(metaclass=ABCMeta):
-    """
-    Provides an abstract class for serving foreign exchange rates.
-    """
+    """Provides an abstract class for serving foreign exchange rates."""
 
     #: Defines the default foreign exchange rate service for the runtime.
-    default: Optional["FXRateService"] = None  # noqa: E704
+    default: Optional["FXRateService"] = None
 
     #: Defines an FX rate query tuple.
-    TQuery = Tuple[Currency, Currency, Date]
+    TQuery = tuple[Currency, Currency, Date]
 
     @abstractmethod
-    def query(self, ccy1: Currency, ccy2: Currency, asof: Date, strict: bool = False) -> Optional[FXRate]:
+    def query(self, ccy1: Currency, ccy2: Currency, asof: Date, strict: bool = False) -> FXRate | None:
         """
-        Returns the foreign exchange rate of a given currency pair as of a given date.
+        Return the foreign exchange rate of a given currency pair as of a given date.
 
         :param ccy1: The first currency of foreign exchange rate.
         :param ccy2: The second currency of foreign exchange rate.
@@ -151,9 +150,9 @@ class FXRateService(metaclass=ABCMeta):
         """
 
     @abstractmethod
-    def queries(self, queries: Iterable[TQuery], strict: bool = False) -> Iterable[Optional[FXRate]]:
+    def queries(self, queries: Iterable[TQuery], strict: bool = False) -> Iterable[FXRate | None]:
         """
-        Returns foreign exchange rates for a given collection of currency pairs and dates.
+        Return foreign exchange rates for a given collection of currency pairs and dates.
 
         :param queries: An iterable of :class:`Currency`, :class:`Currency` and :class:`Temporal` tuples.
         :param strict: Indicates if we should raise a lookup error if that the foreign exchange rate can not be found.

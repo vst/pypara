@@ -1,14 +1,13 @@
-"""
-This module provides currency definitions and related functionality.
-"""
+"""This module provides currency definitions and related functionality."""
 
 __all__ = ["Currencies", "Currency", "CurrencyLookupError", "CurrencyRegistry", "CurrencyType"]
 
 from collections import OrderedDict
+from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import Enum
-from typing import Any, Callable, Dict, List, Optional, Tuple, Type
+from typing import Any
 
 from .commons.errors import ProgrammingError
 from .commons.numbers import ZERO, MaxPrecisionQuantizer, make_quantizer
@@ -25,9 +24,7 @@ class CurrencyLookupError(LookupError):
     """
 
     def __init__(self, code: str) -> None:
-        """
-        Initializes a currency lookup error.
-        """
+        """Initialize a currency lookup error."""
         ## Keep the code:
         self.code = code
 
@@ -36,9 +33,7 @@ class CurrencyLookupError(LookupError):
 
 
 class CurrencyType(Enum):
-    """
-    Defines available currency types.
-    """
+    """Defines available currency types."""
 
     #: Defines money currency as in common legal tender.
     MONEY = "Money"
@@ -56,8 +51,7 @@ class CurrencyType(Enum):
 @dataclass(frozen=True, order=True)
 class Currency:
     """
-    Defines currency value object model which is extending ISO 4217 to embrace
-    other currency types.
+    Defines currency value object model which is extending ISO 4217 to embrace other currency types.
 
     Note that you should not call :class:`Currency` constructor directly, but
     instead use the :func:`Currency.of`. :func:`Currency.of` is responsible of
@@ -120,23 +114,19 @@ class Currency:
     #: Defines the pre-computed, cached hash.
     hashcache: int
 
-    def __eq__(self, other: Any) -> bool:
-        """
-        Checks if the `self` and `other` are same currencies.
-        """
+    def __eq__(self, other: object) -> bool:
+        """Check if the `self` and `other` are same currencies."""
         return isinstance(other, Currency) and self.hashcache == other.hashcache
 
     def __hash__(self) -> int:
-        """
-        Returns the pre-computed and cached hash.
-        """
+        """Return the pre-computed and cached hash."""
         return self.hashcache
 
     def quantize(self, qty: Decimal) -> Decimal:
         """
-        Quantizes the decimal ``qty`` wrt to ccy's minor units fraction. Note that
-        the [ROUND HALF TO EVEN](https://en.wikipedia.org/wiki/Rounding) method
-        is used for rounding purposes.
+        Quantizes the decimal ``qty`` wrt to ccy's minor units fraction.
+
+        Note that the [ROUND HALF TO EVEN](https://en.wikipedia.org/wiki/Rounding) method is used for rounding purposes.
 
         **Note** that the HALF-TO-EVEN method is inherited from the default decimal context instead of
         explicitly passing it. Therefore, if call-site application is making changes to the default
@@ -146,9 +136,7 @@ class Currency:
 
     @classmethod
     def of(cls, code: str, name: str, decimals: int, ctype: CurrencyType) -> "Currency":
-        """
-        Attempts to create a currency instance and returns it.
-        """
+        """Attempt to create a currency instance and return it."""
         ## Check the code:
         ProgrammingError.passert(isinstance(code, str), "Currency code must be a string")
         ProgrammingError.passert(code.isalpha(), "Currency code must contain only alphabetic characters")
@@ -210,12 +198,10 @@ class CurrencyRegistry:
     """
 
     #: Defines the singleton instance.
-    __instance: "CurrencyRegistry" = None  # type: ignore
+    __instance: "CurrencyRegistry" = None  # type: ignore[assignment]
 
     def __new__(cls) -> "CurrencyRegistry":
-        """
-        Creates the singleton instance, or returns the existing one.
-        """
+        """Create the singleton instance, or return the existing one."""
         ## Do we have the singleton instance?
         if CurrencyRegistry.__instance is None:
             ## Nope, not yet. Create one:
@@ -225,38 +211,32 @@ class CurrencyRegistry:
         return CurrencyRegistry.__instance
 
     def __init__(self) -> None:
-        """
-        Initializes the currency registry.
-        """
+        """Initialize the currency registry."""
         ## Initialize the master registry container.
-        self.__registry: Dict[str, Currency] = OrderedDict([])
+        self.__registry: dict[str, Currency] = OrderedDict([])
 
         ## Initialize the currencies buffer.
-        self.__currencies: List[Currency] = []
+        self.__currencies: list[Currency] = []
 
         ## Initialize the currency codes buffer.
-        self.__codes: List[str] = []
+        self.__codes: list[str] = []
 
         ## Initialize the code/name tuples buffer.
-        self.__codenames: List[Tuple[str, str]] = []
+        self.__codenames: list[tuple[str, str]] = []
 
         ## Define the registry population context open/close flag.
         self.__ctx_open: bool = False
 
     def __enter__(self) -> Callable[[Currency], None]:
-        """
-        Enters the registry population context.
-        """
+        """Enters the registry population context."""
         ## Mark the context as open:
         self.__ctx_open = True
 
         ## OK, return the add method:
         return self.__register
 
-    def __exit__(self, exc_type: Optional[Type[Exception]], exc_value: Optional[str], tracebackx: Any) -> None:
-        """
-        Exits the registry population context and performs some finalization tasks.
-        """
+    def __exit__(self, exc_type: type[Exception] | None, exc_value: str | None, tracebackx: Any) -> None:
+        """Exit the registry population context and perform some finalization tasks."""
         ## Re-sort the registry:
         self.__registry = OrderedDict([(c.code, c) for c in sorted(self.__registry.values(), key=lambda x: x.code)])
 
@@ -274,10 +254,10 @@ class CurrencyRegistry:
 
     def __register(self, currency: Currency) -> None:
         """
-        Attempts to add the currency to the registry.
+        Attempt to add the currency to the registry.
 
         >>> with Currencies as register:
-        ...    register(Currency.of("AED", "UAE Dirham", 2, CurrencyType.MONEY))
+        ...     register(Currency.of("AED", "UAE Dirham", 2, CurrencyType.MONEY))
         Traceback (most recent call last):
         ...
         ValueError: Currency AED is already registered.
@@ -285,30 +265,28 @@ class CurrencyRegistry:
         ## Check of the registry population context is open:
         if not self.__ctx_open:
             ## Nope, raise error:
-            raise ProgrammingError("Can not create currencies outside registry context.")
+            msg = "Can not create currencies outside registry context."
+            raise ProgrammingError(msg)
 
         ## Check if the currency is already added:
         if currency.code in self.__registry:
-            raise ValueError(f"Currency {currency.code} is already registered.")
+            msg = f"Currency {currency.code} is already registered."
+            raise ValueError(msg)
 
         ## Add to the containers:
         self.__registry[currency.code] = currency
 
     def __len__(self) -> int:
-        """
-        Returns the number of registered currencies.
-        """
+        """Return the number of registered currencies."""
         return len(self.__registry)
 
     def __contains__(self, code: str) -> bool:
-        """
-        Checks if a given currency code is available.
-        """
+        """Check if a given currency code is available."""
         return code in self.__registry
 
     def __getitem__(self, code: str) -> Currency:
         """
-        Returns the currency identified by the code or raises lookup error.
+        Return the currency identified by the code or raise lookup error.
 
         >>> Currencies["USD"].code
         'USD'
@@ -319,42 +297,34 @@ class CurrencyRegistry:
         """
         try:
             return self.__registry[code]
-        except KeyError:
-            raise CurrencyLookupError(code)
+        except KeyError as exc:
+            raise CurrencyLookupError(code) from exc
 
     def has(self, code: str) -> bool:
-        """
-        Indicates if the code is a valid currency code.
-        """
+        """Indicate if the code is a valid currency code."""
         return code in self.__registry
 
-    def get(self, code: str, default: Optional[Currency] = None) -> Optional[Currency]:
+    def get(self, code: str, default: Currency | None = None) -> Currency | None:
         """
-        Returns the currency for the given code.
+        Return the currency for the given code.
 
         Note that if the code is not a valid currency code, a currency lookup error is raised.
         """
         return self.__registry.get(code, default)
 
     @property
-    def all(self) -> List["Currency"]:
-        """
-        Returns the list of currencies.
-        """
+    def all(self) -> list["Currency"]:
+        """Returns the list of currencies."""
         return self.__currencies
 
     @property
-    def codes(self) -> List[str]:
-        """
-        Returns a list of codes.
-        """
+    def codes(self) -> list[str]:
+        """Returns a list of codes."""
         return self.__codes
 
     @property
-    def codenames(self) -> List[Tuple[str, str]]:
-        """
-        Returns a list of code/name tuples.
-        """
+    def codenames(self) -> list[tuple[str, str]]:
+        """Returns a list of code/name tuples."""
         return self.__codenames
 
 

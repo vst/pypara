@@ -1,0 +1,4 @@
+## Test modules are included in the source distribution by default, but the
+## test package module and data files which tests read are not:
+include tests/__init__.py
+recursive-include tests/data *

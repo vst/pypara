@@ -11,3 +11,8 @@ dist
 htmlcov/
 pip-wheel-metadata/
 pypara.egg-info
+/.direnv
+/.envrc
+/result
+/tmp/
+.ruff_cache

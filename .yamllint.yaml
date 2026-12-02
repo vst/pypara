@@ -1,0 +1,16 @@
+extends: default
+
+ignore: |
+  /.direnv/
+  /tmp/
+
+rules:
+  ## Align to prettier's comment style:
+  comments:
+    min-spaces-from-content: 1
+
+  ## We do not want to enforce document start markers:
+  document-start: disable
+
+  ## We do not want to enforce a maximum line length:
+  line-length: disable
