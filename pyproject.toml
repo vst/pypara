@@ -163,9 +163,7 @@ ignore = [
   "D105",    ##    35   https://docs.astral.sh/ruff/rules/undocumented-magic-method/
   "PLR2004", ##    33   https://docs.astral.sh/ruff/rules/magic-value-comparison/
   "PGH003",  ##    25   https://docs.astral.sh/ruff/rules/blanket-type-ignore/
-  "TRY003",  ##    22   https://docs.astral.sh/ruff/rules/raise-vanilla-args/
   "ARG001",  ##    21   https://docs.astral.sh/ruff/rules/unused-function-argument/
-  "EM101",   ##    17   https://docs.astral.sh/ruff/rules/raw-string-in-exception/
   "FBT001",  ##    13   https://docs.astral.sh/ruff/rules/boolean-type-hint-positional-argument/
   "FBT002",  ##    12   https://docs.astral.sh/ruff/rules/boolean-default-value-positional-argument/
   "FIX002",  ##    12   https://docs.astral.sh/ruff/rules/line-contains-todo/
@@ -175,7 +173,6 @@ ignore = [
   "ANN401",  ##     7   https://docs.astral.sh/ruff/rules/any-type/
   "PLW1641", ##     6   https://docs.astral.sh/ruff/rules/eq-without-hash/
   "UP047",   ##     6   https://docs.astral.sh/ruff/rules/non-pep695-generic-function/
-  "EM102",   ##     5   https://docs.astral.sh/ruff/rules/f-string-in-exception/
   "S101",    ##     5   https://docs.astral.sh/ruff/rules/assert/
   "UP046",   ##     5   https://docs.astral.sh/ruff/rules/non-pep695-generic-class/
   "A003",    ##     4   https://docs.astral.sh/ruff/rules/builtin-attribute-shadowing/
@@ -195,8 +192,8 @@ ignore = [
   "N818",    ##     1   https://docs.astral.sh/ruff/rules/error-suffix-on-exception-name/
   "RUF102",  ##     1   https://docs.astral.sh/ruff/rules/invalid-rule-code/
   ##
-  ## Number of Unique Codes : 40
-  ## Total Issues           : 973
+  ## Number of Unique Codes : 37
+  ## Total Issues           : 929
   ## <END-RUFF-IGNORE>
 ]
 

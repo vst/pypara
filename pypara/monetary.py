@@ -811,7 +811,8 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
             rate = FXRateService.default.query(ccy, to, asof, strict)  # type: ignore
         except AttributeError as exc:
             if FXRateService.default is None:
-                raise ProgrammingError("Did you implement and set the default FX rate service?") from exc
+                msg = "Did you implement and set the default FX rate service?"
+                raise ProgrammingError(msg) from exc
             raise
 
         ## Do we have a rate?
@@ -884,10 +885,12 @@ class NoneMoney(Money):
         return self
 
     def as_float(self) -> float:
-        raise TypeError("Undefined monetary values do not have quantity information.")
+        msg = "Undefined monetary values do not have quantity information."
+        raise TypeError(msg)
 
     def as_integer(self) -> int:
-        raise TypeError("Undefined monetary values do not have quantity information.")
+        msg = "Undefined monetary values do not have quantity information."
+        raise TypeError(msg)
 
     def round(self, ndigits: int = 0) -> "Money":
         return self
@@ -1791,7 +1794,8 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
             rate = FXRateService.default.query(ccy, to, asof, strict)  # type: ignore
         except AttributeError as exc:
             if FXRateService.default is None:
-                raise ProgrammingError("Did you implement and set the default FX rate service?") from exc
+                msg = "Did you implement and set the default FX rate service?"
+                raise ProgrammingError(msg) from exc
             raise
 
         ## Do we have a rate?
@@ -1865,10 +1869,12 @@ class NonePrice(Price):
         return self
 
     def as_float(self) -> float:
-        raise TypeError("Undefined monetary values do not have quantity information.")
+        msg = "Undefined monetary values do not have quantity information."
+        raise TypeError(msg)
 
     def as_integer(self) -> int:
-        raise TypeError("Undefined monetary values do not have quantity information.")
+        msg = "Undefined monetary values do not have quantity information."
+        raise TypeError(msg)
 
     def round(self, ndigits: int = 0) -> "Price":
         return self

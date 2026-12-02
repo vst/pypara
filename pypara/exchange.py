@@ -108,21 +108,27 @@ class FXRate(NamedTuple):
         """
         ## All argument must be of the respective specified type:
         if not isinstance(ccy1, Currency):
-            raise ValueError("CCY/1 must be of type `Currency`.")
+            msg = "CCY/1 must be of type `Currency`."
+            raise ValueError(msg)
         if not isinstance(ccy2, Currency):
-            raise ValueError("CCY/2 must be of type `Currency`.")
+            msg = "CCY/2 must be of type `Currency`."
+            raise ValueError(msg)
         if not isinstance(ccy1, Currency):
-            raise ValueError("FX rate value must be of type `Decimal`.")
+            msg = "FX rate value must be of type `Decimal`."
+            raise ValueError(msg)
         if not isinstance(ccy1, Currency):
-            raise ValueError("FX rate date must be of type `date`.")
+            msg = "FX rate date must be of type `date`."
+            raise ValueError(msg)
 
         ## Check the value:
         if value <= ZERO:
-            raise ValueError("FX rate value can not be equal to or less than `zero`.")
+            msg = "FX rate value can not be equal to or less than `zero`."
+            raise ValueError(msg)
 
         ## Check consistency:
         if ccy1 == ccy2 and value != ONE:
-            raise ValueError("FX rate to the same currency must be `one`.")
+            msg = "FX rate to the same currency must be `one`."
+            raise ValueError(msg)
 
         ## Create and return the FX rate instance:
         return cls(ccy1, ccy2, date, value)

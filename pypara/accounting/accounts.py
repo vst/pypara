@@ -334,14 +334,16 @@ class COA:
         """
         ## Check if parent and code are same:
         if parent == code:
-            raise ValueError("An account can not be the parent of itself.")
+            msg = "An account can not be the parent of itself."
+            raise ValueError(msg)
 
         ## Attempt to get the parent instance:
         parentinstance = self._accounts.get(parent)
 
         ## Check if we have a parent instance:
         if parentinstance is None:
-            raise ValueError("Parent account is not (yet) defined.")
+            msg = "Parent account is not (yet) defined."
+            raise ValueError(msg)
 
         ## Check if we already have an account:
         if code in self._accounts:
@@ -351,7 +353,8 @@ class COA:
             ## Check account information is consistent:
             if account.parent == parentinstance and account.name == name and account.code == code:
                 return account
-            raise ValueError("Account name, code and parent do not match existing chart of accounts member.")
+            msg = "Account name, code and parent do not match existing chart of accounts member."
+            raise ValueError(msg)
 
         ## Create the account:
         account = SubAccount(code, name, self._accounts[parent])

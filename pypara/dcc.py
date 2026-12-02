@@ -179,7 +179,8 @@ def _construct_date(year: int, month: int, day: int) -> Date:
     Constructs and returns date safely.
     """
     if year <= 0 or month <= 0 or day <= 0:
-        raise ValueError("year, month and day must be greater than 0.")
+        msg = "year, month and day must be greater than 0."
+        raise ValueError(msg)
     try:
         return datetime.date(year, month, day)
     except ValueError as exc:
@@ -311,7 +312,8 @@ class DCCRegistryMachinery:
         ## Check if the main name is ever registered before:
         if self._is_registered(dcc.name):
             ## Yep, raise a TypeError:
-            raise TypeError(f"Day count convention '{dcc.name}' is already registered")
+            msg = f"Day count convention '{dcc.name}' is already registered"
+            raise TypeError(msg)
 
         ## Add to the main buffer:
         self._buffer_main[dcc.name] = dcc
@@ -321,7 +323,8 @@ class DCCRegistryMachinery:
             ## Check if the name is ever registered:
             if self._is_registered(name):
                 ## Yep, raise a TypeError:
-                raise TypeError(f"Day count convention '{dcc.name}' is already registered")
+                msg = f"Day count convention '{dcc.name}' is already registered"
+                raise TypeError(msg)
 
             ## Register to the alternative buffer:
             self._buffer_altn[name] = dcc

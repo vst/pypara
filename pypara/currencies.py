@@ -286,11 +286,13 @@ class CurrencyRegistry:
         ## Check of the registry population context is open:
         if not self.__ctx_open:
             ## Nope, raise error:
-            raise ProgrammingError("Can not create currencies outside registry context.")
+            msg = "Can not create currencies outside registry context."
+            raise ProgrammingError(msg)
 
         ## Check if the currency is already added:
         if currency.code in self.__registry:
-            raise ValueError(f"Currency {currency.code} is already registered.")
+            msg = f"Currency {currency.code} is already registered."
+            raise ValueError(msg)
 
         ## Add to the containers:
         self.__registry[currency.code] = currency
