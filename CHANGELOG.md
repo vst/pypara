@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.2.0](https://github.com/vst/pypara/compare/0.1.1...0.2.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* Python 3.13 or later is required. Users of earlier Python versions should stay on pypara 0.1.1.
+
+### Features
+
+* add XSO (Solana) currency ([fc96261](https://github.com/vst/pypara/commit/fc9626184fe0c9a6134b8f03d2ca66a501345115))
+* add XSO (Solana) currency ([2f08397](https://github.com/vst/pypara/commit/2f0839712531a6e937f13457e9cb2e3b7d053d96))
+
+
+### Bug Fixes
+
+* drop Python 3.9, 3.10, 3.11 and 3.12 support ([c9ea0a8](https://github.com/vst/pypara/commit/c9ea0a8d37424b0efee3daaff938f95986c65183))
+
+
+### Documentation
+
+* add missing module, class and constructor docstrings ([1a99664](https://github.com/vst/pypara/commit/1a9966477ba5416ec8dd28c51572e2db86ed99ae))
+* collapse one-line docstrings ([205481d](https://github.com/vst/pypara/commit/205481d6495245a87e5e009ccc3a8bf1afbf7035))
+* remove unpublished Sphinx skeleton ([465c49d](https://github.com/vst/pypara/commit/465c49d3bd37eeaf0775ed04ec0d56ca7b30561c))
+* separate docstring summaries from descriptions ([66e83cb](https://github.com/vst/pypara/commit/66e83cb11dfb872d23d7f69168da45c9029aa916))
+* update development and publishing notes in README ([5cc92d0](https://github.com/vst/pypara/commit/5cc92d097142d356a3c03bc575c9fd3d6ca86ab7))
+* use imperative mood in docstring summaries ([4a24d3e](https://github.com/vst/pypara/commit/4a24d3ed43963e6082fb1f80ad47d66bc07845b6))
+
 ## [0.1.1](https://github.com/vst/pypara/compare/0.1.0...0.1.1) (2023-10-11)
 
 
