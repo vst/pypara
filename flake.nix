@@ -106,6 +106,13 @@
                 ## Extra Python testing and development tools:
                 pkgs.ruff
 
+                ## Extra Non-Python testing and development tools:
+                pkgs.actionlint
+                pkgs.nixfmt
+                pkgs.prettier
+                pkgs.taplo
+                pkgs.yamllint
+
                 ## Development shell essentials:
                 pkgs.just
 
