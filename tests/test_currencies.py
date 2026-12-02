@@ -12,6 +12,11 @@ from pypara.currencies import Currencies, Currency, CurrencyLookupError, Currenc
 #: Defines the path to the file which lists currencies as of v0.1.1: code, name, decimals and type.
 BASELINE = pathlib.Path(__file__).parent / "data" / "currencies-v0.1.1.tsv"
 
+#: Defines currencies which have been added since v0.1.1: code, name, decimals and type.
+ADDED = [
+    ("XSO", "Solana", -1, CurrencyType.CRYPTO),
+]
+
 
 def read_baseline() -> list[tuple[str, str, int, str]]:
     """Return currencies as of v0.1.1 as tuples of code, name, decimals and name of type."""
@@ -43,6 +48,31 @@ def test_baseline_currencies_are_intact() -> None:
     for code, name, decimals, ctype in baseline:
         currency = Currencies[code]
         assert (currency.code, currency.name, currency.decimals, currency.type.name) == (code, name, decimals, ctype)
+
+
+@pytest.mark.parametrize(("code", "name", "decimals", "ctype"), ADDED)
+def test_added_currencies(code: str, name: str, decimals: int, ctype: CurrencyType) -> None:
+    currency = Currencies[code]
+    assert (currency.code, currency.name, currency.decimals, currency.type) == (code, name, decimals, ctype)
+    assert code not in {baseline[0] for baseline in read_baseline()}
+
+
+def test_registry_consists_of_baseline_and_added_currencies() -> None:
+    assert sorted(Currencies.codes) == sorted([*(row[0] for row in read_baseline()), *(row[0] for row in ADDED)])
+
+
+def test_solana() -> None:
+    ## NOTE: `XSO` is the code which Bloomberg uses for Solana. The native precision of Solana is 9 decimals. As with
+    ## other crypto currencies, the number of decimals is not fixed and quantities are quantized to 12 decimals.
+    solana = Currencies["XSO"]
+    assert solana.quantizer.as_tuple() == (0, (0,), -12)
+    assert str(solana.quantize(Decimal("1.000000001"))) == "1.000000001000"
+    assert str(solana.quantize(Decimal("1.0000000000005"))) == "1.000000000000"
+    assert str(solana.quantize(Decimal("1.0000000000015"))) == "1.000000000002"
+
+    ## It is sorted between its neighbours in the listings:
+    index = Currencies.codes.index("XSO")
+    assert Currencies.codes[index - 1 : index + 2] == ["XRP", "XSO", "XSU"]
 
 
 def test_registry_listings() -> None:
