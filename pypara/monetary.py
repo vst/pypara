@@ -669,7 +669,7 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
         q2: Decimal
         d2: Date
         c1, q1, d1 = self
-        c2, q2, d2 = other  # type: ignore
+        c2, q2, d2 = other  # type: ignore[misc]
 
         if c1 != c2:
             raise IncompatibleCurrencyError(ccy1=c1, ccy2=c2, operation="addition")
@@ -692,7 +692,7 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
         q2: Decimal
         d2: Date
         c1, q1, d1 = self
-        c2, q2, d2 = other  # type: ignore
+        c2, q2, d2 = other  # type: ignore[misc]
 
         if c1 != c2:
             raise IncompatibleCurrencyError(ccy1=c1, ccy2=c2, operation="subtraction")
@@ -808,7 +808,7 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
 
         ## Attempt to get the FX rate:
         try:
-            rate = FXRateService.default.query(ccy, to, asof, strict)  # type: ignore
+            rate = FXRateService.default.query(ccy, to, asof, strict)  # type: ignore[union-attr]
         except AttributeError as exc:
             if FXRateService.default is None:
                 msg = "Did you implement and set the default FX rate service?"
@@ -845,23 +845,23 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
 
     __pos__ = positive
 
-    __add__ = add  # type: ignore
+    __add__ = add  # type: ignore[assignment]
 
     __sub__ = subtract
 
-    __mul__ = multiply  # type: ignore
+    __mul__ = multiply  # type: ignore[assignment]
 
     __truediv__ = divide
 
     __floordiv__ = floor_divide
 
-    __lt__ = lt  # type: ignore
+    __lt__ = lt  # type: ignore[assignment]
 
-    __le__ = lte  # type: ignore
+    __le__ = lte  # type: ignore[assignment]
 
-    __gt__ = gt  # type: ignore
+    __gt__ = gt  # type: ignore[assignment]
 
-    __ge__ = gte  # type: ignore
+    __ge__ = gte  # type: ignore[assignment]
 
 
 class NoneMoney(Money):
@@ -1649,7 +1649,7 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
         q2: Decimal
         d2: Date
         c1, q1, d1 = self
-        c2, q2, d2 = other  # type: ignore
+        c2, q2, d2 = other  # type: ignore[misc]
 
         if c1 != c2:
             raise IncompatibleCurrencyError(ccy1=c1, ccy2=c2, operation="addition")
@@ -1672,7 +1672,7 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
         q2: Decimal
         d2: Date
         c1, q1, d1 = self
-        c2, q2, d2 = other  # type: ignore
+        c2, q2, d2 = other  # type: ignore[misc]
 
         if c1 != c2:
             raise IncompatibleCurrencyError(ccy1=c1, ccy2=c2, operation="subtraction")
@@ -1791,7 +1791,7 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
 
         ## Attempt to get the FX rate:
         try:
-            rate = FXRateService.default.query(ccy, to, asof, strict)  # type: ignore
+            rate = FXRateService.default.query(ccy, to, asof, strict)  # type: ignore[union-attr]
         except AttributeError as exc:
             if FXRateService.default is None:
                 msg = "Did you implement and set the default FX rate service?"
@@ -1829,23 +1829,23 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
 
     __pos__ = positive
 
-    __add__ = add  # type: ignore
+    __add__ = add  # type: ignore[assignment]
 
     __sub__ = subtract
 
-    __mul__ = multiply  # type: ignore
+    __mul__ = multiply  # type: ignore[assignment]
 
     __truediv__ = divide
 
     __floordiv__ = floor_divide
 
-    __lt__ = lt  # type: ignore
+    __lt__ = lt  # type: ignore[assignment]
 
-    __le__ = lte  # type: ignore
+    __le__ = lte  # type: ignore[assignment]
 
-    __gt__ = gt  # type: ignore
+    __gt__ = gt  # type: ignore[assignment]
 
-    __ge__ = gte  # type: ignore
+    __ge__ = gte  # type: ignore[assignment]
 
 
 class NonePrice(Price):

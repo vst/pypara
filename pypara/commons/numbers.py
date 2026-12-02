@@ -49,7 +49,7 @@ class NaturalNumber(int):
         :raises AssertionError: If ``value`` is not a non-negative integer.
         """
         assert value >= 0
-        return int(value)  # type: ignore
+        return int(value)  # type: ignore[return-value]
 
 
 class PositiveInteger(int):
@@ -67,7 +67,7 @@ class PositiveInteger(int):
         :raises AssertionError: If ``value`` is not a positive integer.
         """
         assert value > 0
-        return int(value)  # type: ignore
+        return int(value)  # type: ignore[return-value]
 
 
 #: Defines a new-type for non-negative (absolute, unsigned)

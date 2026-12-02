@@ -477,7 +477,7 @@ def get_now(**kwargs: int) -> DateTime:
     >>> get_now(year=1981, month=8, day=27, hour=18, minute=19, second=20, microsecond=1)
     datetime.datetime(1981, 8, 27, 18, 19, 20, 1)
     """
-    return DateTime.now().replace(**kwargs)  # type: ignore
+    return DateTime.now().replace(**kwargs)  # type: ignore[arg-type]
 
 
 def get_today(**kwargs: int) -> Date:
@@ -834,14 +834,14 @@ def ensure_datetime(value: Date | DateTime | str, **kwargs: int) -> DateTime:
     ## Check the type of the value and act accordingly.
     if isinstance(value, DateTime):
         ## It is a datetime instance. Nothing to be done. Just return with replacement:
-        return value.replace(**kwargs)  # type: ignore
+        return value.replace(**kwargs)  # type: ignore[arg-type]
     if isinstance(value, Date):
         ## It is a date instance. Set to morning and return with replacement:
-        return DateTime.combine(value, DateTime.min.time()).replace(**kwargs)  # type: ignore
+        return DateTime.combine(value, DateTime.min.time()).replace(**kwargs)  # type: ignore[arg-type]
     if isinstance(value, str):
         ## We have a string. Attempt to parse and return with replacement:
         try:
-            return parse(value).replace(**kwargs)  # type: ignore
+            return parse(value).replace(**kwargs)  # type: ignore[arg-type]
         except ParserError as exc:
             msg = f"Can not parse value into a date/time object: {value}"
             raise ValueError(msg) from exc

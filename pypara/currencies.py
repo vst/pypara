@@ -211,7 +211,7 @@ class CurrencyRegistry:
     """
 
     #: Defines the singleton instance.
-    __instance: "CurrencyRegistry" = None  # type: ignore
+    __instance: "CurrencyRegistry" = None  # type: ignore[assignment]
 
     def __new__(cls) -> "CurrencyRegistry":
         """

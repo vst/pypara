@@ -64,6 +64,8 @@ pypara = ["py.typed"]
 
 [tool.mypy]
 
+enable_error_code = ["ignore-without-code"]
+
 check_untyped_defs = true
 disallow_any_generics = true
 disallow_any_unimported = true
@@ -162,7 +164,6 @@ ignore = [
   "ARG002",  ##    50   https://docs.astral.sh/ruff/rules/unused-method-argument/
   "D105",    ##    35   https://docs.astral.sh/ruff/rules/undocumented-magic-method/
   "PLR2004", ##    33   https://docs.astral.sh/ruff/rules/magic-value-comparison/
-  "PGH003",  ##    25   https://docs.astral.sh/ruff/rules/blanket-type-ignore/
   "ARG001",  ##    21   https://docs.astral.sh/ruff/rules/unused-function-argument/
   "FBT001",  ##    13   https://docs.astral.sh/ruff/rules/boolean-type-hint-positional-argument/
   "FBT002",  ##    12   https://docs.astral.sh/ruff/rules/boolean-default-value-positional-argument/
@@ -191,8 +192,8 @@ ignore = [
   "N818",    ##     1   https://docs.astral.sh/ruff/rules/error-suffix-on-exception-name/
   "RUF102",  ##     1   https://docs.astral.sh/ruff/rules/invalid-rule-code/
   ##
-  ## Number of Unique Codes : 36
-  ## Total Issues           : 920
+  ## Number of Unique Codes : 35
+  ## Total Issues           : 895
   ## <END-RUFF-IGNORE>
 ]
 
