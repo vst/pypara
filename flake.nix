@@ -100,6 +100,9 @@
                 ## Our Python with related production, testing and development dependencies:
                 pythonDev
 
+                ## Extra Python testing and development tools:
+                pkgs.ruff
+
                 ## Essentials for pure Nix shell:
                 pkgs.cacert
                 pkgs.coreutils

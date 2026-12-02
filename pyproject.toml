@@ -58,25 +58,6 @@ namespaces = false
 
 pypara = ["py.typed"]
 
-#################
-## TOOL: BLACK ##
-#################
-
-[tool.black]
-
-line-length = 120
-target_version = ["py39"]
-
-#################
-## TOOL: ISORT ##
-#################
-
-[tool.isort]
-
-line_length = 120
-multi_line_output = 3
-include_trailing_comma = true
-
 ################
 ## TOOL: mypy ##
 ################
@@ -135,148 +116,150 @@ typeCheckingMode = "basic"
 
 source = ["."]
 
-##################
-## TOOL: flake8 ##
-##################
+################
+## TOOL: ruff ##
+################
 
-## Note: When this section was added, there was no pyproject.toml
-## support of flake8 which is a very disputed issue:
+## We use Ruff as the single source of truth for formatting and linting in this
+## codebase. All rules are enabled; deviations are documented in the ignore
+## configuration.
 ##
-## https://github.com/PyCQA/flake8/issues/234
+## Inline `# noqa:<rule>` is the last resort. Each inline ignore must be
+## rule-specific and justified in context.
+
+[tool.ruff]
+
+## Set the required version of ruff by pinning it to a specific version:
 ##
-## We are now using Flake8-pyproject flake8 plugin to use
-## `pyproject.toml`.
+## This is the version provided by the Nix development shell. Rules come and go
+## between Ruff releases, therefore we want to attend the ignore configuration
+## deliberately whenever we upgrade.
+required-version = "==0.15.14"
 
-[tool.flake8]
+## Set line-length to 120 characters:
+line-length = 120
 
-## Define error messages to be ignored:
+## Set indent-width to 4 spaces:
+indent-width = 4
+
+## Make the default fix behaviour `false`:
+fix = false
+
+[tool.ruff.format]
+
+docstring-code-format = true
+
+[tool.ruff.lint]
+
+## Enable all rules, including the ones which will be added in future Ruff
+## releases.
+select = ["ALL"]
+
+## Ignore specific rules.
 ignore = [
-    "E266",  ## We want double hash to be allowed for comments.
-    "F811",  ## Still problem with @overload.
-    "T202",  ## We are not on Python 2.x.
-    "TC001", ## We will not use TYPE_CHECKING block for a while.
-    "TC002", ## We will not use TYPE_CHECKING block for a while.
-    "TC003", ## We will not use TYPE_CHECKING block for a while.
-    "TC006", ## Needs testing.
-    "D100",  ## We do not intend to add docstring to all definitions yet.
-    "D101",  ## We do not intend to add docstring to all definitions yet.
-    "D102",  ## We do not intend to add docstring to all definitions yet.
-    "D103",  ## We do not intend to add docstring to all definitions yet.
-    "D104",  ## We do not intend to add docstring to all definitions yet.
-    "D105",  ## We do not intend to add docstring to all definitions yet.
-    "D107",  ## We do not intend to add docstring to all definitions yet.
-    "D200",  ## No need to fit one-line docstrings on one line with quotes.
-    "D205",  ## We are starting with a blank line.
-    "D400",  ## Plugin is a little confused.
-    "D401",  ## We will be imperative later.
+  #####################
+  ## GENUINE IGNORES ##
+  #####################
+
+  ## This rule conflicts with the ruff formatting style we are using.
+  "COM812", ## https://docs.astral.sh/ruff/rules/missing-trailing-comma/
+
+  ###################
+  ## INTERIM TODOs ##
+  ###################
+
+  ## NOTE: Below list is compiled from a ruff run with all rules enabled at the
+  ## time of the switch from black, isort, flake8 and pylint to ruff. The number
+  ## of findings are noted next to each rule. We are attending this list rule by
+  ## rule.
+
+  ## <BEGIN-RUFF-IGNORE>
+  "D401",    ##   172   https://docs.astral.sh/ruff/rules/non-imperative-mood/
+  "D102",    ##   163   https://docs.astral.sh/ruff/rules/undocumented-public-method/
+  "D200",    ##   106   https://docs.astral.sh/ruff/rules/unnecessary-multiline-docstring/
+  "UP045",   ##    91   https://docs.astral.sh/ruff/rules/non-pep604-annotation-optional/
+  "D205",    ##    51   https://docs.astral.sh/ruff/rules/missing-blank-line-after-summary/
+  "ARG002",  ##    50   https://docs.astral.sh/ruff/rules/unused-method-argument/
+  "UP006",   ##    47   https://docs.astral.sh/ruff/rules/non-pep585-annotation/
+  "D103",    ##    43   https://docs.astral.sh/ruff/rules/undocumented-public-function/
+  "D105",    ##    34   https://docs.astral.sh/ruff/rules/undocumented-magic-method/
+  "UP035",   ##    30   https://docs.astral.sh/ruff/rules/deprecated-import/
+  "FURB157", ##    25   https://docs.astral.sh/ruff/rules/verbose-decimal-constructor/
+  "PGH003",  ##    25   https://docs.astral.sh/ruff/rules/blanket-type-ignore/
+  "ARG001",  ##    21   https://docs.astral.sh/ruff/rules/unused-function-argument/
+  "PLR2004", ##    21   https://docs.astral.sh/ruff/rules/magic-value-comparison/
+  "TRY003",  ##    20   https://docs.astral.sh/ruff/rules/raise-vanilla-args/
+  "EM101",   ##    17   https://docs.astral.sh/ruff/rules/raw-string-in-exception/
+  "FIX002",  ##    12   https://docs.astral.sh/ruff/rules/line-contains-todo/
+  "TD002",   ##    12   https://docs.astral.sh/ruff/rules/missing-todo-author/
+  "TD003",   ##    12   https://docs.astral.sh/ruff/rules/missing-todo-link/
+  "RET505",  ##    11   https://docs.astral.sh/ruff/rules/superfluous-else-return/
+  "UP007",   ##    11   https://docs.astral.sh/ruff/rules/non-pep604-annotation-union/
+  "ANN401",  ##    10   https://docs.astral.sh/ruff/rules/any-type/
+  "FBT001",  ##    10   https://docs.astral.sh/ruff/rules/boolean-type-hint-positional-argument/
+  "FBT002",  ##     9   https://docs.astral.sh/ruff/rules/boolean-default-value-positional-argument/
+  "TID252",  ##     9   https://docs.astral.sh/ruff/rules/relative-imports/
+  "E721",    ##     8   https://docs.astral.sh/ruff/rules/type-comparison/
+  "PLW1641", ##     6   https://docs.astral.sh/ruff/rules/eq-without-hash/
+  "UP047",   ##     6   https://docs.astral.sh/ruff/rules/non-pep695-generic-function/
+  "FURB136", ##     5   https://docs.astral.sh/ruff/rules/if-expr-min-max/
+  "S101",    ##     5   https://docs.astral.sh/ruff/rules/assert/
+  "UP046",   ##     5   https://docs.astral.sh/ruff/rules/non-pep695-generic-class/
+  "A003",    ##     4   https://docs.astral.sh/ruff/rules/builtin-attribute-shadowing/
+  "B904",    ##     4   https://docs.astral.sh/ruff/rules/raise-without-from-inside-except/
+  "D100",    ##     4   https://docs.astral.sh/ruff/rules/undocumented-public-module/
+  "N812",    ##     4   https://docs.astral.sh/ruff/rules/lowercase-imported-as-non-lowercase/
+  "RET506",  ##     4   https://docs.astral.sh/ruff/rules/superfluous-else-raise/
+  "TRY004",  ##     4   https://docs.astral.sh/ruff/rules/type-check-without-type-error/
+  "DTZ011",  ##     3   https://docs.astral.sh/ruff/rules/call-date-today/
+  "EM102",   ##     3   https://docs.astral.sh/ruff/rules/f-string-in-exception/
+  "PYI032",  ##     3   https://docs.astral.sh/ruff/rules/any-eq-ne-annotation/
+  "PYI034",  ##     3   https://docs.astral.sh/ruff/rules/non-self-return-type/
+  "PYI036",  ##     3   https://docs.astral.sh/ruff/rules/bad-exit-annotation/
+  "RUF022",  ##     3   https://docs.astral.sh/ruff/rules/unsorted-dunder-all/
+  "SIM108",  ##     3   https://docs.astral.sh/ruff/rules/if-else-block-instead-of-if-exp/
+  "TRY201",  ##     3   https://docs.astral.sh/ruff/rules/verbose-raise/
+  "B018",    ##     2   https://docs.astral.sh/ruff/rules/useless-expression/
+  "D101",    ##     2   https://docs.astral.sh/ruff/rules/undocumented-public-class/
+  "EM103",   ##     2   https://docs.astral.sh/ruff/rules/dot-format-in-exception/
+  "PLR0913", ##     2   https://docs.astral.sh/ruff/rules/too-many-arguments/
+  "RUF059",  ##     2   https://docs.astral.sh/ruff/rules/unused-unpacked-variable/
+  "RUF100",  ##     2   https://docs.astral.sh/ruff/rules/unused-noqa/
+  "UP032",   ##     2   https://docs.astral.sh/ruff/rules/f-string/
+  "D104",    ##     1   https://docs.astral.sh/ruff/rules/undocumented-public-package/
+  "D107",    ##     1   https://docs.astral.sh/ruff/rules/undocumented-public-init/
+  "D400",    ##     1   https://docs.astral.sh/ruff/rules/missing-trailing-period/
+  "DTZ005",  ##     1   https://docs.astral.sh/ruff/rules/call-datetime-now-without-tzinfo/
+  "E501",    ##     1   https://docs.astral.sh/ruff/rules/line-too-long/
+  "N818",    ##     1   https://docs.astral.sh/ruff/rules/error-suffix-on-exception-name/
+  "PIE808",  ##     1   https://docs.astral.sh/ruff/rules/unnecessary-range-start/
+  "RUF021",  ##     1   https://docs.astral.sh/ruff/rules/parenthesize-chained-operators/
+  "RUF102",  ##     1   https://docs.astral.sh/ruff/rules/invalid-rule-code/
+  "SIM105",  ##     1   https://docs.astral.sh/ruff/rules/suppressible-exception/
+  "TC006",   ##     1   https://docs.astral.sh/ruff/rules/runtime-cast-value/
+  "UP034",   ##     1   https://docs.astral.sh/ruff/rules/extraneous-parentheses/
+  "UP037",   ##     1   https://docs.astral.sh/ruff/rules/quoted-annotation/
+  ##
+  ## Number of Unique Codes : 65
+  ## Total Issues           : 1122
+  ## <END-RUFF-IGNORE>
 ]
 
-## Define files and directories to be excluded from checking:
-exclude = [
-    "__pycache__",
-    "__static",
-    ".cache",
-    ".eggs",
-    ".git",
-    ".mypy_cache",
-    "*.egg-info",
-    "*.py[codi]",
-    "build",
-    "dev",
-    "dist",
-]
+[tool.ruff.lint.isort]
+
+split-on-trailing-comma = false
+
+[tool.ruff.lint.mccabe]
 
 ## Defines maximum MCCABE complexity allowed (TODO: Gradually reduce to 5).
 max-complexity = 7
 
-## Defines the maximum line length.
-max-line-length = 120
+[tool.ruff.lint.pydocstyle]
 
-## Indicates that doctests to be run.
-doctests = true
+convention = "pep257"
 
-## Indicates that we want summary statistics of error messages, if any.
-statistics = true
+[tool.ruff.lint.per-file-ignores]
 
-## Set Python version (for flake8-typing-imports flake8 plugin):
-min_python_version = "3.10"
-
-##########################
-## PYLINT CONFIGURATION ##
-##########################
-
-[tool.pylint."messages control"]
-
-## Set the line length:
-max-line-length = 120
-
-# ## Allow some special names which occur often due to our domain:
-good-names = ["gt", "lt", "na", "of", "to"]
-
-# ## Allow some names defined by regular expressions:
-good-names-rgxs = [
-    "^[_abcdefghjkmnopqrstuvwxyz][_0-9]?$", ## Allow single letter or single letter followed by a single number (including underscore, excludign i,l).
-    "^[pqrx]s$",                            ## Allow plurals of some letters.
-]
-
-## Increase module line numbers:
-max-module-lines = 4096
-
-## Enable report summary:
-reports = true
-
-## Recurse into directories:
-recursive = true
-
-## Ignore some files:
-ignore = []
-
-## Enable all checks:
-enable = ["all"]
-
-## NOTE: Below list is compiled from a sample pylint run with all checks enabled.
-## We will attend this list on an ongoing basis up until we enable all but a
-## selected group of checks which we really want to ignore (REAL IGNORES). Such
-## checks are grouped on the top of the list.
-##
-## Disable checks selectively:
-disable = [
-    ##################
-    ## REAL IGNORES ##
-    ##################
-
-    ## There are some valid reasons that we duplicated code:
-    "duplicate-code",
-
-    ## Allow locally disabling some messages:
-    "locally-disabled",
-
-    ## Toggle once in a while to see what we suppressed:
-    "suppressed-message",
-
-    ####################
-    ## TO BE ATTENDED ##
-    ####################
-
-    "missing-function-docstring",             ## 46
-    "superfluous-parens",                     ## 24
-    "unused-argument",                        ## 22
-    "unnecessary-dunder-call",                ## 14
-    "fixme",                                  ## 12
-    "no-else-return",                         ## 11
-    "unidiomatic-typecheck",                  ## 8
-    "use-implicit-booleaness-not-comparison", ## 6
-    "too-many-public-methods",                ## 6
-    "unsubscriptable-object",                 ## 5
-    "unnecessary-ellipsis",                   ## 5
-    "unneeded-not",                           ## 4
-    "too-few-public-methods",                 ## 4
-    "raise-missing-from",                     ## 4
-    "no-else-raise",                          ## 4
-    "missing-module-docstring",               ## 4
-    "unused-variable",                        ## 2
-    "too-many-arguments",                     ## 2
-    "redefined-outer-name",                   ## 2
-    "missing-class-docstring",                ## 2
-    "consider-using-f-string",                ## 2
+"tests/**/*.py" = [
+  "S101", ## Pytest requires assert statements for test assertions.
 ]
