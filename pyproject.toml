@@ -243,3 +243,8 @@ convention = "pep257"
 "tests/**/*.py" = [
   "S101", ## Pytest requires assert statements for test assertions.
 ]
+"tests/test_zeitgeist.py" = [
+  "DTZ001", ## Tests pin the behaviour of functions working with naive date/time values.
+  "DTZ005", ## Ditto.
+  "DTZ011", ## Ditto.
+]
