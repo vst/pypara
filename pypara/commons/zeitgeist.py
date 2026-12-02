@@ -35,12 +35,14 @@ __all__ = [
 ]
 
 from calendar import isleap
+from collections import OrderedDict
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from datetime import date as Date
 from datetime import datetime as DateTime
 from datetime import time as Time
 from datetime import timedelta as TimeDelta
-from typing import Dict, Iterable, Iterator, Literal, Optional, OrderedDict, Tuple, Union
+from typing import Literal, Optional
 
 from dateutil.parser import ParserError, parse
 from dateutil.relativedelta import relativedelta
@@ -92,7 +94,7 @@ class OpenDateRange:
     (datetime.date(2018, 1, 1), datetime.date(2018, 1, 3))
     """
 
-    def __init__(self, start: Optional[Date] = None, end: Optional[Date] = None) -> None:
+    def __init__(self, start: Date | None = None, end: Date | None = None) -> None:
         ## Cast the start date:
         self.start = start
 
@@ -118,7 +120,7 @@ class OpenDateRange:
         return self._drange(self.start, self.end)
 
     @property
-    def endpoints(self) -> Tuple[Optional[Date], Optional[Date]]:
+    def endpoints(self) -> tuple[Date | None, Date | None]:
         return self.start, self.end
 
     @staticmethod
@@ -214,7 +216,7 @@ class DateRange(Iterable[Date]):
         return iter((self.since + TimeDelta(days=i) for i in range(0, (self.until - self.since).days + 1)))
 
     @property
-    def endpoints(self) -> Tuple["Date", "Date"]:
+    def endpoints(self) -> tuple["Date", "Date"]:
         """
         Endpoints of the date range as a 2-tuple of dates (since, until).
 
@@ -421,7 +423,7 @@ class DateRange(Iterable[Date]):
 
 
 #: Defines a custom financial periods container.
-FinancialPeriods = Dict[str, DateRange]
+FinancialPeriods = dict[str, DateRange]
 
 
 def make_financial_periods(date: Date, lookback: PositiveInteger) -> FinancialPeriods:
@@ -488,7 +490,7 @@ def get_today(**kwargs: int) -> Date:
     return Date.today().replace(**kwargs)
 
 
-def get_yesterday(x: Optional[Date] = None) -> Date:
+def get_yesterday(x: Date | None = None) -> Date:
     """
     Returns yesterday as of given (optional) date.
 
@@ -500,7 +502,7 @@ def get_yesterday(x: Optional[Date] = None) -> Date:
     return (x or get_today()) - TimeDelta(days=1)
 
 
-def get_tomorrow(x: Optional[Date] = None) -> Date:
+def get_tomorrow(x: Date | None = None) -> Date:
     """
     Returns tomorrow as of given (optional) date.
 
@@ -512,7 +514,7 @@ def get_tomorrow(x: Optional[Date] = None) -> Date:
     return (x or get_today()) + TimeDelta(days=1)
 
 
-def get_prev_weekday(x: Optional[Date] = None) -> Date:
+def get_prev_weekday(x: Date | None = None) -> Date:
     """
     Returns the previous week day as of given (optional) date.
 
@@ -544,7 +546,7 @@ def get_prev_weekday(x: Optional[Date] = None) -> Date:
     return x - TimeDelta(days=offset)
 
 
-def get_prev_year_end(x: Optional[Date] = None, years: PositiveInteger = _POS_INT_1) -> Date:
+def get_prev_year_end(x: Date | None = None, years: PositiveInteger = _POS_INT_1) -> Date:
     """
     Returns the year end of the previous year as of given (optional) date.
 
@@ -560,7 +562,7 @@ def get_prev_year_end(x: Optional[Date] = None, years: PositiveInteger = _POS_IN
     return Date((x or get_today()).year - years, 12, 31)
 
 
-def get_year_start(x: Optional[Date] = None) -> Date:
+def get_year_start(x: Date | None = None) -> Date:
     """
     Returns the start of the year as of the given date.
 
@@ -574,7 +576,7 @@ def get_year_start(x: Optional[Date] = None) -> Date:
     return (x or get_today()).replace(month=1, day=1)
 
 
-def get_year_end(x: Optional[Date] = None) -> Date:
+def get_year_end(x: Date | None = None) -> Date:
     """
     Returns the start of the year as of the given date.
 
@@ -588,7 +590,7 @@ def get_year_end(x: Optional[Date] = None) -> Date:
     return (x or get_today()).replace(month=12, day=31)
 
 
-def get_year_half_start(x: Optional[Date] = None) -> Date:
+def get_year_half_start(x: Date | None = None) -> Date:
     """
     Returns the half year start as of the given date.
 
@@ -609,7 +611,7 @@ def get_year_half_start(x: Optional[Date] = None) -> Date:
     return asof.replace(month=((asof.month - 1) // 6) * 6 + 1, day=1)
 
 
-def get_year_half_end(x: Optional[Date] = None) -> Date:
+def get_year_half_end(x: Date | None = None) -> Date:
     """
     Returns the half year end as of the given date.
 
@@ -629,7 +631,7 @@ def get_year_half_end(x: Optional[Date] = None) -> Date:
     return get_year_half_start(x or get_today()) + relativedelta(months=+6, days=-1)
 
 
-def get_quarter_start(x: Optional[Date] = None) -> Date:
+def get_quarter_start(x: Date | None = None) -> Date:
     """
     Returns the quarter start as of the given date.
 
@@ -650,7 +652,7 @@ def get_quarter_start(x: Optional[Date] = None) -> Date:
     return asof.replace(month=(asof.month - 1) // 3 * 3 + 1, day=1)
 
 
-def get_quarter_end(x: Optional[Date] = None) -> Date:
+def get_quarter_end(x: Date | None = None) -> Date:
     """
     Returns the quarter end as of the given date.
 
@@ -674,7 +676,7 @@ def get_quarter_end(x: Optional[Date] = None) -> Date:
     return get_quarter_start(x or get_today()) + relativedelta(months=+3, days=-1)
 
 
-def get_month_start(x: Optional[Date] = None) -> Date:
+def get_month_start(x: Date | None = None) -> Date:
     """
     Returns the start of the month as of the given date.
 
@@ -688,7 +690,7 @@ def get_month_start(x: Optional[Date] = None) -> Date:
     return (x or get_today()).replace(day=1)
 
 
-def get_month_end(x: Optional[Date] = None) -> Date:
+def get_month_end(x: Date | None = None) -> Date:
     """
     Returns the end of the month as of the given date.
 
@@ -706,7 +708,7 @@ def get_month_end(x: Optional[Date] = None) -> Date:
     return (x or get_today()).replace(day=1) + relativedelta(months=+1, days=-1)
 
 
-def get_week_start(x: Optional[Date] = None) -> Date:
+def get_week_start(x: Date | None = None) -> Date:
     """
     Returns the start of the week as of the given date.
 
@@ -721,7 +723,7 @@ def get_week_start(x: Optional[Date] = None) -> Date:
     return asof - TimeDelta(days=(asof.isoweekday() - 1) % 7)
 
 
-def get_week_end(x: Optional[Date] = None) -> Date:
+def get_week_end(x: Date | None = None) -> Date:
     """
     Returns the end of the week as of the given date.
 
@@ -741,12 +743,12 @@ def get_week_end(x: Optional[Date] = None) -> Date:
 
 
 #: Type encoding for a lookup table of period starts.
-PeriodStarts = Dict[
+PeriodStarts = dict[
     Literal["year_start", "half_start", "quarter_start", "month_start", "week_start", "yesterday"], Date
 ]
 
 
-def get_period_starts(x: Optional[Date] = None) -> PeriodStarts:
+def get_period_starts(x: Date | None = None) -> PeriodStarts:
     """
     Returns important dates as of the given date.
 
@@ -776,7 +778,7 @@ def get_period_starts(x: Optional[Date] = None) -> PeriodStarts:
     )
 
 
-def get_quarter_end_stream(x: Optional[Date] = None) -> Iterator[Date]:
+def get_quarter_end_stream(x: Date | None = None) -> Iterator[Date]:
     """
     Returns a descending stream of quarter end dates.
 
@@ -799,7 +801,7 @@ def get_quarter_end_stream(x: Optional[Date] = None) -> Iterator[Date]:
         yield e
 
 
-def ensure_datetime(value: Union[Date, DateTime, str], **kwargs: int) -> DateTime:
+def ensure_datetime(value: Date | DateTime | str, **kwargs: int) -> DateTime:
     """
     Attempts to convert the value to a `datetime.datetime` instance
     with the date/time fields replaced by `kwargs` if given.
@@ -848,7 +850,7 @@ def ensure_datetime(value: Union[Date, DateTime, str], **kwargs: int) -> DateTim
     raise ValueError("Don't know how to convert value to date/time object: {}".format(value))
 
 
-def ensure_date(value: Union[Date, DateTime, str], **kwargs: int) -> Date:
+def ensure_date(value: Date | DateTime | str, **kwargs: int) -> Date:
     """
     Attempts to convert the value to a `datetime.date` instance with the
     date fields replaced by `kwargs` if given.

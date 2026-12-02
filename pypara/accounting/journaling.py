@@ -10,9 +10,10 @@ __all__ = [
 ]
 
 import datetime
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Dict, Generic, Iterable, List, Protocol, Set, TypeVar
+from typing import Generic, Protocol, TypeVar
 
 from ..commons.guid import Guid, makeguid
 from ..commons.numbers import Amount, Quantity, isum
@@ -51,7 +52,7 @@ class Direction(Enum):
 
 
 #: Provides the mapping for DEBIT/CREDIT convention as per increment/decrement and account type.
-_debit_mapping: Dict[Direction, Set[AccountType]] = {
+_debit_mapping: dict[Direction, set[AccountType]] = {
     Direction.INC: {AccountType.ASSETS, AccountType.EQUITIES, AccountType.LIABILITIES},
     Direction.DEC: {AccountType.REVENUES, AccountType.EXPENSES},
 }
@@ -109,7 +110,7 @@ class JournalEntry(Generic[_T]):
     source: _T
 
     #: Postings of the journal entry.
-    postings: List[Posting[_T]] = field(default_factory=list, init=False)
+    postings: list[Posting[_T]] = field(default_factory=list, init=False)
 
     #: Globally unique, ephemeral identifier.
     guid: Guid = field(default_factory=makeguid, init=False)

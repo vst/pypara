@@ -77,9 +77,10 @@ __all__ = [
 
 from abc import abstractmethod
 from collections import OrderedDict
+from collections.abc import Iterable, Iterator
 from dataclasses import InitVar, dataclass, field
 from enum import Enum
-from typing import Dict, Iterable, Iterator, List, NewType, Optional, Protocol, Tuple, runtime_checkable
+from typing import NewType, Optional, Protocol, runtime_checkable
 
 #: Defines a new-type for account codes.
 Code = NewType("Code", str)
@@ -110,7 +111,7 @@ class AccountType(Enum):
         Provides a comparison for account type enums.
         """
         ## Provides the order of enums:
-        order: Dict["AccountType", int] = {
+        order: dict[AccountType, int] = {
             AccountType.ASSETS: 0,
             AccountType.LIABILITIES: 1,
             AccountType.EQUITIES: 2,
@@ -242,18 +243,18 @@ class COA:
         account: Account
 
         #: Sub-accounts of the account of the node.
-        children: List["COA.Node"]
+        children: list["COA.Node"]
 
     #: Internal buffer for accounts.
-    _accounts: Dict[Code, Account] = field(default_factory=OrderedDict, hash=False)
+    _accounts: dict[Code, Account] = field(default_factory=OrderedDict, hash=False)
 
     #: Internal buffer for sub-accounts.
-    _subaccounts: Dict[Account, List[Account]] = field(default_factory=OrderedDict, hash=False)
+    _subaccounts: dict[Account, list[Account]] = field(default_factory=OrderedDict, hash=False)
 
     #: Specification to initialize root accounts.
-    rootspec: InitVar[Optional[Dict[AccountType, Tuple[Code, str]]]] = None
+    rootspec: InitVar[dict[AccountType, tuple[Code, str]] | None] = None
 
-    def __post_init__(self, rootspec: Optional[Dict[AccountType, Tuple[Code, str]]]) -> None:
+    def __post_init__(self, rootspec: dict[AccountType, tuple[Code, str]] | None) -> None:
         """
         Initializes the root accounts buffer.
         """
@@ -268,7 +269,7 @@ class COA:
             ## Create the account and add to the buffer:
             self._accounts[code] = RootAccount(code, name, t, self)
 
-    def __iter__(self) -> Iterator[Tuple[Code, Account]]:
+    def __iter__(self) -> Iterator[tuple[Code, Account]]:
         """
         Returns an iterable of account code and account tuples.
         """
@@ -295,7 +296,7 @@ class COA:
         """
         return map(self.nodify, self.toplevel)
 
-    def find(self, code: Code) -> Optional[Account]:
+    def find(self, code: Code) -> Account | None:
         """
         Attempts to find and return the account by the given code.
 
@@ -304,7 +305,7 @@ class COA:
         """
         return self._accounts.get(code, None)
 
-    def subaccounts(self, account: Account) -> List[Account]:
+    def subaccounts(self, account: Account) -> list[Account]:
         """
         Attempts to find and return sub-accounts of the given account.
 

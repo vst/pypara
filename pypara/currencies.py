@@ -5,10 +5,11 @@ This module provides currency definitions and related functionality.
 __all__ = ["Currencies", "Currency", "CurrencyLookupError", "CurrencyRegistry", "CurrencyType"]
 
 from collections import OrderedDict
+from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import Enum
-from typing import Any, Callable, Dict, List, Optional, Tuple, Type
+from typing import Any
 
 from .commons.errors import ProgrammingError
 from .commons.numbers import ZERO, MaxPrecisionQuantizer, make_quantizer
@@ -120,7 +121,7 @@ class Currency:
     #: Defines the pre-computed, cached hash.
     hashcache: int
 
-    def __eq__(self, other: Any) -> bool:
+    def __eq__(self, other: object) -> bool:
         """
         Checks if the `self` and `other` are same currencies.
         """
@@ -229,16 +230,16 @@ class CurrencyRegistry:
         Initializes the currency registry.
         """
         ## Initialize the master registry container.
-        self.__registry: Dict[str, Currency] = OrderedDict([])
+        self.__registry: dict[str, Currency] = OrderedDict([])
 
         ## Initialize the currencies buffer.
-        self.__currencies: List[Currency] = []
+        self.__currencies: list[Currency] = []
 
         ## Initialize the currency codes buffer.
-        self.__codes: List[str] = []
+        self.__codes: list[str] = []
 
         ## Initialize the code/name tuples buffer.
-        self.__codenames: List[Tuple[str, str]] = []
+        self.__codenames: list[tuple[str, str]] = []
 
         ## Define the registry population context open/close flag.
         self.__ctx_open: bool = False
@@ -253,7 +254,7 @@ class CurrencyRegistry:
         ## OK, return the add method:
         return self.__register
 
-    def __exit__(self, exc_type: Optional[Type[Exception]], exc_value: Optional[str], tracebackx: Any) -> None:
+    def __exit__(self, exc_type: type[Exception] | None, exc_value: str | None, tracebackx: Any) -> None:
         """
         Exits the registry population context and performs some finalization tasks.
         """
@@ -328,7 +329,7 @@ class CurrencyRegistry:
         """
         return code in self.__registry
 
-    def get(self, code: str, default: Optional[Currency] = None) -> Optional[Currency]:
+    def get(self, code: str, default: Currency | None = None) -> Currency | None:
         """
         Returns the currency for the given code.
 
@@ -337,21 +338,21 @@ class CurrencyRegistry:
         return self.__registry.get(code, default)
 
     @property
-    def all(self) -> List["Currency"]:
+    def all(self) -> list["Currency"]:
         """
         Returns the list of currencies.
         """
         return self.__currencies
 
     @property
-    def codes(self) -> List[str]:
+    def codes(self) -> list[str]:
         """
         Returns a list of codes.
         """
         return self.__codes
 
     @property
-    def codenames(self) -> List[Tuple[str, str]]:
+    def codenames(self) -> list[tuple[str, str]]:
         """
         Returns a list of code/name tuples.
         """

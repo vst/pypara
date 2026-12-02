@@ -5,8 +5,9 @@ This module provides definitions and functionality related to foreign-exchange c
 __all__ = ["FXRate", "FXRateLookupError", "FXRateService"]
 
 from abc import ABCMeta, abstractmethod
+from collections.abc import Iterable
 from decimal import Decimal
-from typing import Iterable, NamedTuple, Optional, Tuple
+from typing import NamedTuple, Optional
 
 from .commons.numbers import ONE, ZERO
 from .commons.zeitgeist import Date
@@ -136,10 +137,10 @@ class FXRateService(metaclass=ABCMeta):
     default: Optional["FXRateService"] = None  # noqa: E704
 
     #: Defines an FX rate query tuple.
-    TQuery = Tuple[Currency, Currency, Date]
+    TQuery = tuple[Currency, Currency, Date]
 
     @abstractmethod
-    def query(self, ccy1: Currency, ccy2: Currency, asof: Date, strict: bool = False) -> Optional[FXRate]:
+    def query(self, ccy1: Currency, ccy2: Currency, asof: Date, strict: bool = False) -> FXRate | None:
         """
         Returns the foreign exchange rate of a given currency pair as of a given date.
 
@@ -151,7 +152,7 @@ class FXRateService(metaclass=ABCMeta):
         """
 
     @abstractmethod
-    def queries(self, queries: Iterable[TQuery], strict: bool = False) -> Iterable[Optional[FXRate]]:
+    def queries(self, queries: Iterable[TQuery], strict: bool = False) -> Iterable[FXRate | None]:
         """
         Returns foreign exchange rates for a given collection of currency pairs and dates.
 

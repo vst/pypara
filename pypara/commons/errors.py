@@ -4,8 +4,6 @@ This module provides common error definitions and routines for :py:mod:`pypara`.
 
 __all__ = ["ProgrammingError"]
 
-from typing import Optional
-
 
 class ProgrammingError(Exception):
     """
@@ -16,7 +14,7 @@ class ProgrammingError(Exception):
     """
 
     @classmethod
-    def passert(cls, condition: bool, message: Optional[str] = None) -> None:
+    def passert(cls, condition: bool, message: str | None = None) -> None:
         """
         Raises a :py:class:`ProgrammingError` if the condition is ``False``.
 

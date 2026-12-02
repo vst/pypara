@@ -17,8 +17,9 @@ __all__ = [
 ]
 
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from decimal import Decimal, DivisionByZero, InvalidOperation
-from typing import Any, Callable, NamedTuple, Optional, TypeGuard, TypeVar, Union, overload
+from typing import Any, NamedTuple, TypeGuard, TypeVar, Union, overload
 
 from .commons.errors import ProgrammingError
 from .commons.numbers import ZERO, Numeric
@@ -367,7 +368,7 @@ class Money(ABC):
         """
 
     @abstractmethod
-    def ccy_or_none(self) -> Optional[Currency]:
+    def ccy_or_none(self) -> Currency | None:
         """
         Returns the ``ccy`` if the monetary value is *defined*, ``None``
         otherwise.
@@ -410,7 +411,7 @@ class Money(ABC):
         """
 
     @abstractmethod
-    def qty_or_none(self) -> Optional[Decimal]:
+    def qty_or_none(self) -> Decimal | None:
         """
         Returns the ``qty`` if the monetary value is *defined*, ``None`` otherwise.
 
@@ -424,7 +425,7 @@ class Money(ABC):
         """
 
     @abstractmethod
-    def qty_or_else(self, e: Callable[[], _T]) -> Union[Decimal, _T]:
+    def qty_or_else(self, e: Callable[[], _T]) -> Decimal | _T:
         """
         Returns the ``qty`` if the monetary value is *defined*, the value of the
         call of provided combinator otherwise.
@@ -473,7 +474,7 @@ class Money(ABC):
         """
 
     @abstractmethod
-    def dov_or_none(self) -> Optional[Date]:
+    def dov_or_none(self) -> Date | None:
         """
         Returns the ``dov`` if the monetary value is *defined*, ``None``
         otherwise.
@@ -488,7 +489,7 @@ class Money(ABC):
         """
 
     @abstractmethod
-    def convert(self, to: Currency, asof: Optional[Date] = None, strict: bool = False) -> "Money":
+    def convert(self, to: Currency, asof: Date | None = None, strict: bool = False) -> "Money":
         """
         Converts the monetary value from one currency to another.
 
@@ -537,7 +538,7 @@ class Money(ABC):
         return x.defined
 
     @classmethod
-    def of(cls, ccy: Optional[Currency], qty: Optional[Decimal], dov: Optional[Date]) -> "Money":
+    def of(cls, ccy: Currency | None, qty: Decimal | None, dov: Date | None) -> "Money":
         """
         Provides a factory method to create a new money object in a safe manner.
         """
@@ -556,7 +557,7 @@ class Money(ABC):
     def __bool__(self) -> bool: ...
 
     @abstractmethod
-    def __eq__(self, other: Any) -> bool: ...
+    def __eq__(self, other: object) -> bool: ...
 
     @abstractmethod
     def __abs__(self) -> "Money": ...
@@ -576,7 +577,7 @@ class Money(ABC):
     @overload
     def __round__(self, ndigits: int) -> "Money": ...
 
-    def __round__(self, ndigits: Optional[int] = 0) -> Union["Money", int]:
+    def __round__(self, ndigits: int | None = 0) -> Union["Money", int]:
         return self.round(ndigits or 0)
 
     @abstractmethod
@@ -774,7 +775,7 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
     def ccy_or(self, default: Currency) -> Currency:
         return self[0]
 
-    def ccy_or_none(self) -> Optional[Currency]:
+    def ccy_or_none(self) -> Currency | None:
         return self[0]
 
     def qty_or(self, default: Decimal) -> Decimal:
@@ -783,10 +784,10 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
     def qty_or_zero(self) -> Decimal:
         return self[1]
 
-    def qty_or_none(self) -> Optional[Decimal]:
+    def qty_or_none(self) -> Decimal | None:
         return self[1]
 
-    def qty_or_else(self, e: Callable[[], _T]) -> Union[Decimal, _T]:
+    def qty_or_else(self, e: Callable[[], _T]) -> Decimal | _T:
         return self[1]
 
     def qty_map(self, f: Callable[[Decimal], _T], e: Callable[[], _T]) -> _T:
@@ -795,10 +796,10 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
     def dov_or(self, default: Date) -> Date:
         return self[2]
 
-    def dov_or_none(self) -> Optional[Date]:
+    def dov_or_none(self) -> Date | None:
         return self[2]
 
-    def convert(self, to: Currency, asof: Optional[Date] = None, strict: bool = False) -> "Money":
+    def convert(self, to: Currency, asof: Date | None = None, strict: bool = False) -> "Money":
         ## Get slots:
         ccy, qty, dov = self
 
@@ -953,7 +954,7 @@ class NoneMoney(Money):
     def ccy_or(self, default: Currency) -> Currency:
         return default
 
-    def ccy_or_none(self) -> Optional[Currency]:
+    def ccy_or_none(self) -> Currency | None:
         return None
 
     def qty_or(self, default: Decimal) -> Decimal:
@@ -962,10 +963,10 @@ class NoneMoney(Money):
     def qty_or_zero(self) -> Decimal:
         return ZERO
 
-    def qty_or_none(self) -> Optional[Decimal]:
+    def qty_or_none(self) -> Decimal | None:
         return None
 
-    def qty_or_else(self, e: Callable[[], _T]) -> Union[Decimal, _T]:
+    def qty_or_else(self, e: Callable[[], _T]) -> Decimal | _T:
         return e()
 
     def qty_map(self, f: Callable[[Decimal], _T], e: Callable[[], _T]) -> _T:
@@ -974,10 +975,10 @@ class NoneMoney(Money):
     def dov_or(self, default: Date) -> Date:
         return default
 
-    def dov_or_none(self) -> Optional[Date]:
+    def dov_or_none(self) -> Date | None:
         return None
 
-    def convert(self, to: Currency, asof: Optional[Date] = None, strict: bool = False) -> "Money":
+    def convert(self, to: Currency, asof: Date | None = None, strict: bool = False) -> "Money":
         return self
 
     @property
@@ -1343,7 +1344,7 @@ class Price(ABC):
         """
 
     @abstractmethod
-    def ccy_or_none(self) -> Optional[Currency]:
+    def ccy_or_none(self) -> Currency | None:
         """
         Returns the ``ccy`` if the monetary value is *defined*, ``None``
         otherwise.
@@ -1388,7 +1389,7 @@ class Price(ABC):
         """
 
     @abstractmethod
-    def qty_or_none(self) -> Optional[Decimal]:
+    def qty_or_none(self) -> Decimal | None:
         """
         Returns the ``qty`` if the monetary value is *defined*, ``None``
         otherwise.
@@ -1403,7 +1404,7 @@ class Price(ABC):
         """
 
     @abstractmethod
-    def qty_or_else(self, e: Callable[[], _T]) -> Union[Decimal, _T]:
+    def qty_or_else(self, e: Callable[[], _T]) -> Decimal | _T:
         """
         Returns the ``qty`` if the monetary value is *defined*, the value of the
         call of provided combinator otherwise.
@@ -1453,7 +1454,7 @@ class Price(ABC):
         """
 
     @abstractmethod
-    def dov_or_none(self) -> Optional[Date]:
+    def dov_or_none(self) -> Date | None:
         """
         Returns the ``dov`` if the monetary value is *defined*, ``None``
         otherwise.
@@ -1468,7 +1469,7 @@ class Price(ABC):
         """
 
     @abstractmethod
-    def convert(self, to: Currency, asof: Optional[Date] = None, strict: bool = False) -> "Price":
+    def convert(self, to: Currency, asof: Date | None = None, strict: bool = False) -> "Price":
         """
         Converts the monetary value from one currency to another.
 
@@ -1524,7 +1525,7 @@ class Price(ABC):
         return x.defined
 
     @classmethod
-    def of(cls, ccy: Optional[Currency], qty: Optional[Decimal], dov: Optional[Date]) -> "Price":
+    def of(cls, ccy: Currency | None, qty: Decimal | None, dov: Date | None) -> "Price":
         """
         Provides a factory method to create a new price object in a safe manner.
         """
@@ -1536,7 +1537,7 @@ class Price(ABC):
     def __bool__(self) -> bool: ...
 
     @abstractmethod
-    def __eq__(self, other: Any) -> bool: ...
+    def __eq__(self, other: object) -> bool: ...
 
     @abstractmethod
     def __abs__(self) -> "Price": ...
@@ -1556,7 +1557,7 @@ class Price(ABC):
     @overload
     def __round__(self, ndigits: int) -> "Price": ...
 
-    def __round__(self, ndigits: Optional[int] = 0) -> Union["Price", int]:
+    def __round__(self, ndigits: int | None = 0) -> Union["Price", int]:
         return self.round(ndigits or 0)
 
     @abstractmethod
@@ -1756,7 +1757,7 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
     def ccy_or(self, default: Currency) -> Currency:
         return self[0]
 
-    def ccy_or_none(self) -> Optional[Currency]:
+    def ccy_or_none(self) -> Currency | None:
         return self[0]
 
     def qty_or(self, default: Decimal) -> Decimal:
@@ -1765,10 +1766,10 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
     def qty_or_zero(self) -> Decimal:
         return self[1]
 
-    def qty_or_none(self) -> Optional[Decimal]:
+    def qty_or_none(self) -> Decimal | None:
         return self[1]
 
-    def qty_or_else(self, e: Callable[[], _T]) -> Union[Decimal, _T]:
+    def qty_or_else(self, e: Callable[[], _T]) -> Decimal | _T:
         return self[1]
 
     def qty_map(self, f: Callable[[Decimal], _T], e: Callable[[], _T]) -> _T:
@@ -1777,10 +1778,10 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
     def dov_or(self, default: Date) -> Date:
         return self[2]
 
-    def dov_or_none(self) -> Optional[Date]:
+    def dov_or_none(self) -> Date | None:
         return self[2]
 
-    def convert(self, to: Currency, asof: Optional[Date] = None, strict: bool = False) -> "Price":
+    def convert(self, to: Currency, asof: Date | None = None, strict: bool = False) -> "Price":
         ## Get slots:
         ccy, qty, dov = self
 
@@ -1939,7 +1940,7 @@ class NonePrice(Price):
     def ccy_or(self, default: Currency) -> Currency:
         return default
 
-    def ccy_or_none(self) -> Optional[Currency]:
+    def ccy_or_none(self) -> Currency | None:
         return None
 
     def qty_or(self, default: Decimal) -> Decimal:
@@ -1948,10 +1949,10 @@ class NonePrice(Price):
     def qty_or_zero(self) -> Decimal:
         return ZERO
 
-    def qty_or_none(self) -> Optional[Decimal]:
+    def qty_or_none(self) -> Decimal | None:
         return None
 
-    def qty_or_else(self, e: Callable[[], _T]) -> Union[Decimal, _T]:
+    def qty_or_else(self, e: Callable[[], _T]) -> Decimal | _T:
         return e()
 
     def qty_map(self, f: Callable[[Decimal], _T], e: Callable[[], _T]) -> _T:
@@ -1960,10 +1961,10 @@ class NonePrice(Price):
     def dov_or(self, default: Date) -> Date:
         return default
 
-    def dov_or_none(self) -> Optional[Date]:
+    def dov_or_none(self) -> Date | None:
         return None
 
-    def convert(self, to: Currency, asof: Optional[Date] = None, strict: bool = False) -> "Price":
+    def convert(self, to: Currency, asof: Date | None = None, strict: bool = False) -> "Price":
         return self
 
     @property

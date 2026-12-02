@@ -1,6 +1,7 @@
 __all__ = ["identity"]
 
-from typing import Iterable, List, TypeVar
+from collections.abc import Iterable
+from typing import TypeVar
 
 #: A named, generic type variable.
 _T = TypeVar("_T")
@@ -19,7 +20,7 @@ def identity(x: _T) -> _T:
     return x
 
 
-def chunk(lst: List[_T], n: int) -> Iterable[List[_T]]:
+def chunk(lst: list[_T], n: int) -> Iterable[list[_T]]:
     """
     Splits given list in chunks of given size and returns them in an iterable.
 

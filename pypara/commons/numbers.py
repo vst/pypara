@@ -29,8 +29,9 @@ __all__ = [
 ]
 
 import sys
+from collections.abc import Callable, Iterable
 from decimal import Decimal
-from typing import Callable, Iterable, NewType, Optional, TypeVar, cast
+from typing import NewType, TypeVar, cast
 
 
 class NaturalNumber(int):
@@ -177,7 +178,7 @@ Decimal('2E-12')
 """
 
 
-def isum(xs: Iterable[DecimalLike], start: Optional[DecimalLike] = None) -> DecimalLike:
+def isum(xs: Iterable[DecimalLike], start: DecimalLike | None = None) -> DecimalLike:
     """
     Computes the sum of an iterable of :py:class:`DecimalLike` values such as :py:class:`Amount` or
     :py:class:`Quantity` including :py:class:`Decimal` itself.
@@ -198,7 +199,7 @@ def isum(xs: Iterable[DecimalLike], start: Optional[DecimalLike] = None) -> Deci
     >>> isum([Quantity(ONE), Quantity(ONE)], Quantity(ONE))  # Return value is of type `Quantity` during type-checking.
     Decimal('3')
     """
-    return sum(xs, start or cast(DecimalLike, ZERO))
+    return sum(xs, start or cast("DecimalLike", ZERO))
 
 
 def sign(x: Numeric) -> int:
@@ -241,7 +242,7 @@ def normalize(value: Decimal) -> Decimal:
     return value.quantize(ONE) if value == value.to_integral() else value.normalize()
 
 
-def weirdiv(dividend: Optional[Decimal], divisor: Optional[Decimal]) -> Decimal:
+def weirdiv(dividend: Decimal | None, divisor: Decimal | None) -> Decimal:
     """
     Provides a division for weirdos.
 

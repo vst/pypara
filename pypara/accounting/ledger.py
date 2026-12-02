@@ -14,9 +14,10 @@ __all__ = [
 ]
 
 import datetime
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from decimal import Decimal
-from typing import Dict, Generic, Iterable, List, Optional, Protocol, TypeVar
+from typing import Generic, Protocol, TypeVar
 
 from ..commons.numbers import Amount, Quantity
 from ..commons.zeitgeist import DateRange
@@ -29,7 +30,7 @@ _T = TypeVar("_T")
 
 
 #: Initial balances:
-InitialBalances = Dict[Account, Balance]
+InitialBalances = dict[Account, Balance]
 
 
 @dataclass
@@ -69,7 +70,7 @@ class LedgerEntry(Generic[_T]):
         return self.posting.amount
 
     @property
-    def cntraccts(self) -> List[Account]:
+    def cntraccts(self) -> list[Account]:
         """
         Counter accounts for the ledger entry.
         """
@@ -90,14 +91,14 @@ class LedgerEntry(Generic[_T]):
         return self.posting.is_credit
 
     @property
-    def debit(self) -> Optional[Amount]:
+    def debit(self) -> Amount | None:
         """
         Returns the debit amount, if any.
         """
         return self.amount if self.is_debit else None
 
     @property
-    def credit(self) -> Optional[Amount]:
+    def credit(self) -> Amount | None:
         """
         Returns the credit amount, if any.
         """
@@ -117,7 +118,7 @@ class Ledger(Generic[_T]):
     initial: Balance
 
     #: Ledger entries.
-    entries: List[LedgerEntry[_T]] = field(default_factory=list, init=False)
+    entries: list[LedgerEntry[_T]] = field(default_factory=list, init=False)
 
     @property
     def _last_balance(self) -> Quantity:
@@ -156,7 +157,7 @@ class GeneralLedger(Generic[_T]):
     period: DateRange
 
     #: Individual account ledgers of the general ledger.
-    ledgers: Dict[Account, Ledger[_T]]
+    ledgers: dict[Account, Ledger[_T]]
 
 
 def build_general_ledger(
@@ -171,7 +172,7 @@ def build_general_ledger(
     :return: A :py:class:`GeneralLedger` instance.
     """
     ## Initialize ledgers buffer as per available initial balances:
-    ledgers: Dict[Account, Ledger[_T]] = {a: Ledger(a, b) for a, b in initial.items()}
+    ledgers: dict[Account, Ledger[_T]] = {a: Ledger(a, b) for a, b in initial.items()}
 
     ## Iterate over journal postings and populate ledgers:
     for posting in (p for j in journal for p in j.postings if period.since <= j.date <= period.until):
