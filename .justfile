@@ -27,7 +27,7 @@ check: check-fast test
 check-fast: format-check lint
 
 [doc("Format codebase")]
-format: format-just format-ruff
+format: format-just format-nixfmt format-prettier format-ruff format-taplo
 
 [doc("Run all tests")]
 test: test-pytest
@@ -56,7 +56,7 @@ J_PYTHON_PATHS := "pypara tests"
 
 [doc("Check codebase formatting")]
 [group("format")]
-format-check: format-check-just format-check-ruff
+format-check: format-check-just format-check-nixfmt format-check-prettier format-check-ruff format-check-taplo
 
 [doc("Format justfile")]
 [group("format")]
@@ -69,6 +69,30 @@ format-check: format-check-just format-check-ruff
 @format-check-just:
     just _txt-head "Checking justfile formatting"
     just --fmt --check --unstable
+
+[doc("Format Nix files with nixfmt")]
+[group("format")]
+@format-nixfmt:
+    just _txt-head "Formatting Nix files with nixfmt"
+    find . -name '*.nix' -not -path './.direnv/*' -not -path './tmp/*' -exec nixfmt {} +
+
+[doc("Check Nix files formatting with nixfmt")]
+[group("format")]
+@format-check-nixfmt:
+    just _txt-head "Checking Nix files formatting with nixfmt"
+    find . -name '*.nix' -not -path './.direnv/*' -not -path './tmp/*' -exec nixfmt --check {} +
+
+[doc("Format JSON, YAML, and Markdown files with Prettier")]
+[group("format")]
+@format-prettier:
+    just _txt-head "Formatting JSON, YAML, and Markdown files with Prettier"
+    prettier --write "**/*.{json,yaml,yml,md}"
+
+[doc("Check JSON, YAML, and Markdown files formatting with Prettier")]
+[group("format")]
+@format-check-prettier:
+    just _txt-head "Checking JSON, YAML, and Markdown files formatting with Prettier"
+    prettier --check "**/*.{json,yaml,yml,md}"
 
 [doc("Format Python code with Ruff")]
 [group("format")]
@@ -84,13 +108,31 @@ format-check: format-check-just format-check-ruff
     ruff check --select=I {{ J_PYTHON_PATHS }}
     ruff format --check {{ J_PYTHON_PATHS }}
 
+[doc("Format TOML files with Taplo")]
+[group("format")]
+@format-taplo:
+    just _txt-head "Formatting TOML files with Taplo"
+    taplo fmt
+
+[doc("Check TOML files formatting with Taplo")]
+[group("format")]
+@format-check-taplo:
+    just _txt-head "Checking TOML files formatting with Taplo"
+    taplo fmt --check
+
 # ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 # ┃        LINTERS, TYPE CHECKERS, AND STATIC ANALYSIS        ┃
 # ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
 [doc("Run all linters and static analysis tools")]
 [group("lint")]
-lint: lint-mypy lint-ruff
+lint: lint-actionlint lint-mypy lint-ruff lint-taplo lint-yamllint
+
+[doc("Lint GitHub Actions workflows with actionlint")]
+[group("lint")]
+@lint-actionlint:
+    just _txt-head "Linting GitHub Actions workflows with actionlint"
+    actionlint
 
 [doc("Type check Python code with Mypy")]
 [group("lint")]
@@ -103,6 +145,18 @@ lint: lint-mypy lint-ruff
 @lint-ruff *ARGS:
     just _txt-head "Linting Python code with Ruff"
     ruff check {{ ARGS }} {{ J_PYTHON_PATHS }}
+
+[doc("Lint TOML files with Taplo")]
+[group("lint")]
+@lint-taplo:
+    just _txt-head "Linting TOML files with Taplo"
+    taplo check
+
+[doc("Lint YAML files with yamllint")]
+[group("lint")]
+@lint-yamllint:
+    just _txt-head "Linting YAML files with yamllint"
+    yamllint .
 
 # ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 # ┃                          TESTING                          ┃
