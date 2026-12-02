@@ -383,7 +383,7 @@ class DateRange(Iterable[Date]):
 
         >>> DateRange.cover(
         ...     DateRange.dtd(Date(2019, 4, 1)), DateRange.mtd(Date(2020, 2, 29)), DateRange.ytd(Date(2018, 3, 6))
-        ... )  # noqa: E501 pylint: disable=line-too-long
+        ... )
         DateRange(since=datetime.date(2018, 1, 1), until=datetime.date(2020, 2, 29))
         """
         return DateRange(

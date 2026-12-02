@@ -424,7 +424,7 @@ def test_type_guard() -> None:
     assert not Price.is_some(none)
 
     with pytest.raises(AttributeError) as exc:
-        none.ccy  # type: ignore[attr-defined]  # pylint: disable=[no-member,pointless-statement]
+        none.ccy  # type: ignore[attr-defined]
 
     assert str(exc.value) == "'NonePrice' object has no attribute 'ccy'"
 
