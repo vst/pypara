@@ -515,6 +515,7 @@ with Currencies as register:
     register(Currency.of("XPD", "Palladium", -1, CurrencyType.METAL))
     register(Currency.of("XPT", "Platinum", -1, CurrencyType.METAL))
     register(Currency.of("XRP", "Ripple", -1, CurrencyType.CRYPTO))
+    register(Currency.of("XSO", "Solana", -1, CurrencyType.CRYPTO))
     register(Currency.of("XSU", "Sucre", -1, CurrencyType.MONEY))
     register(Currency.of("XUA", "ADB Unit of Account", -1, CurrencyType.MONEY))
     register(Currency.of("YER", "Yemeni Rial", 2, CurrencyType.MONEY))
