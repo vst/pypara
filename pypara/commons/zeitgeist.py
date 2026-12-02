@@ -387,8 +387,8 @@ class DateRange(Iterable[Date]):
         DateRange(since=datetime.date(2018, 1, 1), until=datetime.date(2020, 2, 29))
         """
         return DateRange(
-            min(first, *rest, key=lambda x: x.since).since,  # pyright: ignore [reportGeneralTypeIssues]
-            max(first, *rest, key=lambda x: x.until).until,  # pyright: ignore [reportGeneralTypeIssues]
+            min(first, *rest, key=lambda x: x.since).since,
+            max(first, *rest, key=lambda x: x.until).until,
         )
 
     def since_prev_year_end(self, years: PositiveInteger = _POS_INT_1, weekday: bool = False) -> "DateRange":

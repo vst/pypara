@@ -79,6 +79,9 @@
               ## Set the production dependencies:
               dependencies = getDepsPrd python.pkgs;
 
+              ## Run the test suite (unit tests and doctests) during the build:
+              nativeCheckInputs = [ python.pkgs.pytestCheckHook ];
+
               ## Make sure that the package is importable:
               pythonImportsCheck = [ spec.project.name ];
             };
@@ -102,6 +105,9 @@
 
                 ## Extra Python testing and development tools:
                 pkgs.ruff
+
+                ## Development shell essentials:
+                pkgs.just
 
                 ## Essentials for pure Nix shell:
                 pkgs.cacert
@@ -139,8 +145,23 @@
                   || pip install --quiet --no-cache-dir --no-build-isolation --no-dependencies --editable .
               '';
             };
+
+          ## Our packages:
+          packages = {
+            ## Our package (Python 3.13):
+            default = mkPackage pkgs.python313;
+
+            ## Our package (Python 3.14):
+            pypara-py314 = mkPackage pkgs.python314;
+          };
         in
         {
+          ## Building our packages runs their test suites:
+          checks = {
+            pypara-py313 = packages.default;
+            pypara-py314 = packages.pypara-py314;
+          };
+
           devShells = {
             ## Development shell (Python 3.13):
             default = mkShell pkgs.python313;
@@ -149,13 +170,7 @@
             py314 = mkShell pkgs.python314;
           };
 
-          packages = {
-            ## Our package (Python 3.13):
-            default = mkPackage pkgs.python313;
-
-            ## Our package (Python 3.14):
-            pypara-py314 = mkPackage pkgs.python314;
-          };
+          inherit packages;
         };
     };
 }
