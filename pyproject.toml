@@ -169,7 +169,6 @@ ignore = [
   "FIX002",  ##    12   https://docs.astral.sh/ruff/rules/line-contains-todo/
   "TD002",   ##    12   https://docs.astral.sh/ruff/rules/missing-todo-author/
   "TD003",   ##    12   https://docs.astral.sh/ruff/rules/missing-todo-link/
-  "TID252",  ##     9   https://docs.astral.sh/ruff/rules/relative-imports/
   "ANN401",  ##     7   https://docs.astral.sh/ruff/rules/any-type/
   "PLW1641", ##     6   https://docs.astral.sh/ruff/rules/eq-without-hash/
   "UP047",   ##     6   https://docs.astral.sh/ruff/rules/non-pep695-generic-function/
@@ -192,8 +191,8 @@ ignore = [
   "N818",    ##     1   https://docs.astral.sh/ruff/rules/error-suffix-on-exception-name/
   "RUF102",  ##     1   https://docs.astral.sh/ruff/rules/invalid-rule-code/
   ##
-  ## Number of Unique Codes : 37
-  ## Total Issues           : 929
+  ## Number of Unique Codes : 36
+  ## Total Issues           : 920
   ## <END-RUFF-IGNORE>
 ]
 

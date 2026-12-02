@@ -19,8 +19,9 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Generic, Protocol, TypeVar
 
-from ..commons.numbers import Amount, Quantity
-from ..commons.zeitgeist import DateRange
+from pypara.commons.numbers import Amount, Quantity
+from pypara.commons.zeitgeist import DateRange
+
 from .accounts import Account
 from .generic import Balance
 from .journaling import JournalEntry, Posting, ReadJournalEntries

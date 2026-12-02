@@ -15,9 +15,10 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Generic, Protocol, TypeVar
 
-from ..commons.guid import Guid, makeguid
-from ..commons.numbers import Amount, Quantity, isum
-from ..commons.zeitgeist import DateRange
+from pypara.commons.guid import Guid, makeguid
+from pypara.commons.numbers import Amount, Quantity, isum
+from pypara.commons.zeitgeist import DateRange
+
 from .accounts import Account, AccountType
 
 #: Defines a type variable.
