@@ -84,7 +84,7 @@ def test_values_are_not_hashable(value: Money | Price) -> None:
 
     ## NOTE: The message for set elements and dictionary keys is more elaborate as of Python 3.14.
     with pytest.raises(TypeError, match=r"unhashable type: "):
-        {value}  # noqa: B018
+        _ = {value}
 
 
 def test_equality_of_money_and_price() -> None:

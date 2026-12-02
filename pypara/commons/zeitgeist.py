@@ -6,17 +6,21 @@ __all__ = [
     "Date",
     "DateRange",
     "DateTime",
+    "FinancialPeriods",
+    "OpenDateRange",
+    "PeriodStarts",
+    "Time",
+    "TimeDelta",
     "ensure_date",
     "ensure_datetime",
-    "FinancialPeriods",
     "get_month_end",
     "get_month_start",
     "get_now",
     "get_period_starts",
     "get_prev_weekday",
     "get_prev_year_end",
-    "get_quarter_end_stream",
     "get_quarter_end",
+    "get_quarter_end_stream",
     "get_quarter_start",
     "get_today",
     "get_tomorrow",
@@ -28,10 +32,6 @@ __all__ = [
     "get_year_start",
     "get_yesterday",
     "make_financial_periods",
-    "OpenDateRange",
-    "PeriodStarts",
-    "Time",
-    "TimeDelta",
 ]
 
 from calendar import isleap
@@ -213,7 +213,7 @@ class DateRange(Iterable[Date]):
 
         :return: An :py:class:`typing.Iterator` of :py:class:`datetime.date` instances.
         """
-        return iter((self.since + TimeDelta(days=i) for i in range(0, (self.until - self.since).days + 1)))
+        return iter(self.since + TimeDelta(days=i) for i in range((self.until - self.since).days + 1))
 
     @property
     def endpoints(self) -> tuple["Date", "Date"]:
@@ -835,19 +835,19 @@ def ensure_datetime(value: Date | DateTime | str, **kwargs: int) -> DateTime:
     if isinstance(value, DateTime):
         ## It is a datetime instance. Nothing to be done. Just return with replacement:
         return value.replace(**kwargs)  # type: ignore
-    elif isinstance(value, Date):
+    if isinstance(value, Date):
         ## It is a date instance. Set to morning and return with replacement:
         return DateTime.combine(value, DateTime.min.time()).replace(**kwargs)  # type: ignore
-    elif isinstance(value, str):
+    if isinstance(value, str):
         ## We have a string. Attempt to parse and return with replacement:
         try:
             return parse(value).replace(**kwargs)  # type: ignore
         except ParserError:
-            raise ValueError("Can not parse value into a date/time object: {}".format(value))
+            raise ValueError(f"Can not parse value into a date/time object: {value}")
 
     ## We have a problem here: Don't know how to convert other
     ## object. Raise a value error:
-    raise ValueError("Don't know how to convert value to date/time object: {}".format(value))
+    raise ValueError(f"Don't know how to convert value to date/time object: {value}")
 
 
 def ensure_date(value: Date | DateTime | str, **kwargs: int) -> Date:

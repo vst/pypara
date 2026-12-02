@@ -5,6 +5,7 @@ This module provides day-count convention definitions and functionality.
 __all__ = ["DCC", "DCCRegistry"]
 
 import calendar
+import contextlib
 import datetime
 from collections.abc import Callable, Iterable
 from decimal import Decimal
@@ -132,7 +133,7 @@ def _last_payment_date(start: Date, asof: Date, frequency: int | Decimal, eom: i
     c_day, c_month, c_year = asof.day, asof.month, asof.year
 
     ## Get the payment schedule:
-    schedule = sorted([i > 0 and i or 12 for i in sorted([(i + s_month) % 12 for i in range(0, 12, period)])])
+    schedule = sorted([(i > 0 and i) or 12 for i in sorted([(i + s_month) % 12 for i in range(0, 12, period)])])
 
     ## Filter out previous:
     future = [month for month in schedule if (month < c_month) or (month == c_month and eom <= c_day)]
@@ -166,10 +167,8 @@ def _next_payment_date(start: Date, frequency: int | Decimal, eom: int | None = 
 
     ## Do we have any end of month?
     if eom:
-        try:
+        with contextlib.suppress(ValueError):
             nextdate = nextdate.replace(day=eom)
-        except ValueError:
-            pass
 
     ## Done, return:
     return nextdate
@@ -186,8 +185,7 @@ def _construct_date(year: int, month: int, day: int) -> Date:
     except ValueError as exc:
         if str(exc) == "day is out of range for month":
             return _construct_date(year, month, day - 1)
-        else:
-            raise exc
+        raise
 
 
 class DCC(NamedTuple):
@@ -227,10 +225,7 @@ class DCC(NamedTuple):
         asof_minus_1 = asof - datetime.timedelta(days=1)
 
         ## Get the yesterday's factor:
-        if asof_minus_1 < start:
-            yfact = ZERO
-        else:
-            yfact = self.calculate_fraction_method(start, asof_minus_1, end, freq)
+        yfact = ZERO if asof_minus_1 < start else self.calculate_fraction_method(start, asof_minus_1, end, freq)
 
         ## Get today's factor:
         tfact = self.calculate_fraction_method(start, asof, end, freq)
@@ -777,16 +772,10 @@ def dcfc_30_360_german(start: Date, asof: Date, end: Date, freq: Decimal | None 
     Decimal('1.33055555555556')
     """
     ## Get the new start date, if required:
-    if start.day == 31 or (start.month == 2 and _is_last_day_of_month(start)):
-        d1 = 30
-    else:
-        d1 = start.day
+    d1 = 30 if start.day == 31 or (start.month == 2 and _is_last_day_of_month(start)) else start.day
 
     ## Get the new asof date, if required:
-    if asof.day == 31 or (asof.month == 2 and _is_last_day_of_month(asof) and end != asof):
-        d2 = 30
-    else:
-        d2 = asof.day
+    d2 = 30 if asof.day == 31 or (asof.month == 2 and _is_last_day_of_month(asof) and end != asof) else asof.day
 
     ## Compute number of days:
     nod = (d2 - d1) + 30 * (asof.month - start.month) + 360 * (asof.year - start.year)

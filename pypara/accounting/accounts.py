@@ -68,9 +68,9 @@ We can also print the chart of accounts in a tree-like structure.
 """
 
 __all__ = [
+    "COA",
     "Account",
     "AccountType",
-    "COA",
     "Code",
     "ReadChartOfAccounts",
 ]
@@ -351,8 +351,7 @@ class COA:
             ## Check account information is consistent:
             if account.parent == parentinstance and account.name == name and account.code == code:
                 return account
-            else:
-                raise ValueError("Account name, code and parent do not match existing chart of accounts member.")
+            raise ValueError("Account name, code and parent do not match existing chart of accounts member.")
 
         ## Create the account:
         account = SubAccount(code, name, self._accounts[parent])

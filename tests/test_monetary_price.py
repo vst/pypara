@@ -11,10 +11,10 @@ eur = Currencies["EUR"]
 usd = Currencies["USD"]
 
 ## Defines some Decimal quantities:
-zero = Decimal("0")
+zero = Decimal(0)
 half = Decimal("0.5")
-one = Decimal("1")
-two = Decimal("2")
+one = Decimal(1)
+two = Decimal(2)
 
 ## Define some dates:
 today = datetime.date.today()
@@ -94,13 +94,13 @@ def test_to_float() -> None:
     with pytest.raises(TypeError):
         Price.na().as_float()
     assert Price.of(usd, half, today).as_float() == 0.5
-    assert type(Price.of(usd, half, today).as_float()) == float
+    assert type(Price.of(usd, half, today).as_float()) is float
 
     ## With overload:
     with pytest.raises(TypeError):
         float(Price.na())
     assert float(Price.of(usd, half, today)) == 0.5
-    assert type(float(Price.of(usd, half, today))) == float
+    assert type(float(Price.of(usd, half, today))) is float
 
 
 def test_to_integer() -> None:
@@ -108,13 +108,13 @@ def test_to_integer() -> None:
     with pytest.raises(TypeError):
         int(Price.na())
     assert int(Price.of(usd, half, today)) == 0
-    assert type(int(Price.of(usd, half, today))) == int
+    assert type(int(Price.of(usd, half, today))) is int
 
     ## With overload:
     with pytest.raises(TypeError):
         Price.na().as_integer()
     assert Price.of(usd, half, today).as_integer() == 0
-    assert type(Price.of(usd, half, today).as_integer()) == int
+    assert type(Price.of(usd, half, today).as_integer()) is int
 
 
 def test_abs() -> None:
@@ -179,8 +179,8 @@ def test_round() -> None:
     assert round(Price.of(usd, Decimal("1.545"), today), 2) == Price.of(usd, Decimal("1.54"), today)
 
     ## TODO: Following two are not really what round function signature says. mypy can't detect it!
-    assert round(Price.of(usd, Decimal("1.4"), today)) == Price.of(usd, Decimal("1"), today)
-    assert round(Price.of(usd, Decimal("1.5"), today)) == Price.of(usd, Decimal("2"), today)
+    assert round(Price.of(usd, Decimal("1.4"), today)) == Price.of(usd, Decimal(1), today)
+    assert round(Price.of(usd, Decimal("1.5"), today)) == Price.of(usd, Decimal(2), today)
 
 
 def test_addition() -> None:
@@ -424,7 +424,7 @@ def test_type_guard() -> None:
     assert not Price.is_some(none)
 
     with pytest.raises(AttributeError) as exc:
-        none.ccy  # type: ignore[attr-defined]
+        _ = none.ccy  # type: ignore[attr-defined]
 
     assert str(exc.value) == "'NonePrice' object has no attribute 'ccy'"
 

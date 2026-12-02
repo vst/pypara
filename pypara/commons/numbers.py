@@ -3,29 +3,29 @@ This module provides common numeric type definitions, constants and functions.
 """
 
 __all__ = [
-    "Amount",
     "CENT",
-    "DecimalLike",
     "HUNDRED",
-    "isum",
-    "make_quantizer",
+    "ONE",
+    "ZERO",
+    "Amount",
+    "DecimalLike",
     "MaxPrecision",
     "MaxPrecisionQuantizer",
     "NaturalNumber",
     "Numeric",
-    "ONE",
     "PositiveInteger",
     "Quantity",
-    "quantize12",
-    "quantize2",
-    "quantize4",
-    "quantize8",
-    "Quantizer12",
     "Quantizer2",
     "Quantizer4",
     "Quantizer8",
+    "Quantizer12",
+    "isum",
+    "make_quantizer",
+    "quantize2",
+    "quantize4",
+    "quantize8",
+    "quantize12",
     "sign",
-    "ZERO",
 ]
 
 import sys
@@ -90,16 +90,16 @@ Numeric = TypeVar("Numeric", int, float, Decimal, Amount, Quantity)
 DecimalLike = TypeVar("DecimalLike", bound=Decimal)
 
 #: Defines the constant for :py:class:`decimal.Decimal` value ``0``.
-ZERO = Decimal("0")
+ZERO = Decimal(0)
 
 #: Defines the constant for :py:class:`decimal.Decimal` value ``0.01``.
 CENT = Decimal("0.01")
 
 #: Defines the constant for :py:class:`decimal.Decimal` value ``1``.
-ONE = Decimal("1")
+ONE = Decimal(1)
 
 #: Defines the constant for :py:class:`decimal.Decimal` value ``100``.
-HUNDRED = Decimal("100")
+HUNDRED = Decimal(100)
 
 
 def make_quantizer(precision: int) -> Decimal:

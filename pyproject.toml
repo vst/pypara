@@ -162,58 +162,42 @@ ignore = [
   "ARG002",  ##    50   https://docs.astral.sh/ruff/rules/unused-method-argument/
   "D105",    ##    35   https://docs.astral.sh/ruff/rules/undocumented-magic-method/
   "PLR2004", ##    33   https://docs.astral.sh/ruff/rules/magic-value-comparison/
-  "FURB157", ##    25   https://docs.astral.sh/ruff/rules/verbose-decimal-constructor/
   "PGH003",  ##    25   https://docs.astral.sh/ruff/rules/blanket-type-ignore/
+  "TRY003",  ##    22   https://docs.astral.sh/ruff/rules/raise-vanilla-args/
   "ARG001",  ##    21   https://docs.astral.sh/ruff/rules/unused-function-argument/
-  "TRY003",  ##    20   https://docs.astral.sh/ruff/rules/raise-vanilla-args/
   "EM101",   ##    17   https://docs.astral.sh/ruff/rules/raw-string-in-exception/
   "FBT001",  ##    13   https://docs.astral.sh/ruff/rules/boolean-type-hint-positional-argument/
   "FBT002",  ##    12   https://docs.astral.sh/ruff/rules/boolean-default-value-positional-argument/
   "FIX002",  ##    12   https://docs.astral.sh/ruff/rules/line-contains-todo/
   "TD002",   ##    12   https://docs.astral.sh/ruff/rules/missing-todo-author/
   "TD003",   ##    12   https://docs.astral.sh/ruff/rules/missing-todo-link/
-  "RET505",  ##    11   https://docs.astral.sh/ruff/rules/superfluous-else-return/
   "TID252",  ##     9   https://docs.astral.sh/ruff/rules/relative-imports/
-  "E721",    ##     8   https://docs.astral.sh/ruff/rules/type-comparison/
   "ANN401",  ##     7   https://docs.astral.sh/ruff/rules/any-type/
   "PLW1641", ##     6   https://docs.astral.sh/ruff/rules/eq-without-hash/
   "UP047",   ##     6   https://docs.astral.sh/ruff/rules/non-pep695-generic-function/
-  "FURB136", ##     5   https://docs.astral.sh/ruff/rules/if-expr-min-max/
+  "EM102",   ##     5   https://docs.astral.sh/ruff/rules/f-string-in-exception/
   "S101",    ##     5   https://docs.astral.sh/ruff/rules/assert/
   "UP046",   ##     5   https://docs.astral.sh/ruff/rules/non-pep695-generic-class/
   "A003",    ##     4   https://docs.astral.sh/ruff/rules/builtin-attribute-shadowing/
   "B904",    ##     4   https://docs.astral.sh/ruff/rules/raise-without-from-inside-except/
   "N812",    ##     4   https://docs.astral.sh/ruff/rules/lowercase-imported-as-non-lowercase/
-  "RET506",  ##     4   https://docs.astral.sh/ruff/rules/superfluous-else-raise/
   "TRY004",  ##     4   https://docs.astral.sh/ruff/rules/type-check-without-type-error/
   "D100",    ##     3   https://docs.astral.sh/ruff/rules/undocumented-public-module/
   "D107",    ##     3   https://docs.astral.sh/ruff/rules/undocumented-public-init/
   "DTZ011",  ##     3   https://docs.astral.sh/ruff/rules/call-date-today/
-  "EM102",   ##     3   https://docs.astral.sh/ruff/rules/f-string-in-exception/
   "PLR0913", ##     3   https://docs.astral.sh/ruff/rules/too-many-arguments/
   "PYI034",  ##     3   https://docs.astral.sh/ruff/rules/non-self-return-type/
   "PYI036",  ##     3   https://docs.astral.sh/ruff/rules/bad-exit-annotation/
-  "RUF022",  ##     3   https://docs.astral.sh/ruff/rules/unsorted-dunder-all/
   "RUF100",  ##     3   https://docs.astral.sh/ruff/rules/unused-noqa/
-  "SIM108",  ##     3   https://docs.astral.sh/ruff/rules/if-else-block-instead-of-if-exp/
-  "TRY201",  ##     3   https://docs.astral.sh/ruff/rules/verbose-raise/
-  "B018",    ##     2   https://docs.astral.sh/ruff/rules/useless-expression/
   "D101",    ##     2   https://docs.astral.sh/ruff/rules/undocumented-public-class/
-  "EM103",   ##     2   https://docs.astral.sh/ruff/rules/dot-format-in-exception/
-  "RUF059",  ##     2   https://docs.astral.sh/ruff/rules/unused-unpacked-variable/
-  "UP032",   ##     2   https://docs.astral.sh/ruff/rules/f-string/
   "D104",    ##     1   https://docs.astral.sh/ruff/rules/undocumented-public-package/
   "D400",    ##     1   https://docs.astral.sh/ruff/rules/missing-trailing-period/
   "DTZ005",  ##     1   https://docs.astral.sh/ruff/rules/call-datetime-now-without-tzinfo/
   "N818",    ##     1   https://docs.astral.sh/ruff/rules/error-suffix-on-exception-name/
-  "PIE808",  ##     1   https://docs.astral.sh/ruff/rules/unnecessary-range-start/
-  "RUF021",  ##     1   https://docs.astral.sh/ruff/rules/parenthesize-chained-operators/
   "RUF102",  ##     1   https://docs.astral.sh/ruff/rules/invalid-rule-code/
-  "SIM105",  ##     1   https://docs.astral.sh/ruff/rules/suppressible-exception/
-  "UP034",   ##     1   https://docs.astral.sh/ruff/rules/extraneous-parentheses/
   ##
-  ## Number of Unique Codes : 57
-  ## Total Issues           : 1047
+  ## Number of Unique Codes : 41
+  ## Total Issues           : 977
   ## <END-RUFF-IGNORE>
 ]
 

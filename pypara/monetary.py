@@ -656,7 +656,7 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
     def round(self, ndigits: int = 0) -> "Money":
         c, q, d = self
         dec = c.decimals
-        return SomeMoney(c, q.__round__(ndigits if ndigits < dec else dec), d)
+        return SomeMoney(c, q.__round__(min(dec, ndigits)), d)
 
     def add(self, other: "Money") -> "Money":
         if other.undefined:
@@ -674,7 +674,7 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
         if c1 != c2:
             raise IncompatibleCurrencyError(ccy1=c1, ccy2=c2, operation="addition")
 
-        return SomeMoney(c1, q1 + q2, d1 if d1 > d2 else d2)
+        return SomeMoney(c1, q1 + q2, max(d2, d1))
 
     def scalar_add(self, other: Numeric) -> "Money":
         ## TODO: **try** not casting other to Decimal.
@@ -697,7 +697,7 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
         if c1 != c2:
             raise IncompatibleCurrencyError(ccy1=c1, ccy2=c2, operation="subtraction")
 
-        return SomeMoney(c1, q1 - q2, d1 if d1 > d2 else d2)
+        return SomeMoney(c1, q1 - q2, max(d2, d1))
 
     def scalar_subtract(self, other: Numeric) -> "Money":
         ## TODO: **try** not casting other to Decimal.
@@ -728,28 +728,28 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
     def lt(self, other: "Money") -> bool:
         if not isinstance(other, SomeMoney):
             return False
-        elif self.ccy != other.ccy:
+        if self.ccy != other.ccy:
             raise IncompatibleCurrencyError(ccy1=self.ccy, ccy2=other.ccy, operation="< comparison")
         return self.qty < other.qty
 
     def lte(self, other: "Money") -> bool:
         if not isinstance(other, SomeMoney):
             return False
-        elif self.ccy != other.ccy:
+        if self.ccy != other.ccy:
             raise IncompatibleCurrencyError(ccy1=self.ccy, ccy2=other.ccy, operation="<= comparison")
         return self.qty <= other.qty
 
     def gt(self, other: "Money") -> bool:
         if not isinstance(other, SomeMoney):
             return True
-        elif self.ccy != other.ccy:
+        if self.ccy != other.ccy:
             raise IncompatibleCurrencyError(ccy1=self.ccy, ccy2=other.ccy, operation="> comparison")
         return self.qty > other.qty
 
     def gte(self, other: "Money") -> bool:
         if not isinstance(other, SomeMoney):
             return True
-        elif self.ccy != other.ccy:
+        if self.ccy != other.ccy:
             raise IncompatibleCurrencyError(ccy1=self.ccy, ccy2=other.ccy, operation=">= comparison")
         return self.qty >= other.qty
 
@@ -766,7 +766,7 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
         return SomeMoney(ccy, self[1], self[2])
 
     def with_qty(self, qty: Decimal) -> "Money":
-        c, q, d = self
+        c, _q, d = self
         return SomeMoney(c, qty.quantize(c.quantizer), d)
 
     def with_dov(self, dov: Date) -> "Money":
@@ -809,11 +809,10 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
         ## Attempt to get the FX rate:
         try:
             rate = FXRateService.default.query(ccy, to, asof, strict)  # type: ignore
-        except AttributeError as exc:
+        except AttributeError:
             if FXRateService.default is None:
                 raise ProgrammingError("Did you implement and set the default FX rate service?")
-            else:
-                raise exc
+            raise
 
         ## Do we have a rate?
         if rate is None:
@@ -821,9 +820,8 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
             if strict:
                 ## Yep:
                 raise FXRateLookupError(ccy, to, asof)
-            else:
-                ## Just return NA:
-                return NoMoney
+            ## Just return NA:
+            return NoMoney
 
         ## Compute and return:
         return SomeMoney(to, (qty * rate.value).quantize(to.quantizer), asof)
@@ -1653,7 +1651,7 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
         if c1 != c2:
             raise IncompatibleCurrencyError(ccy1=c1, ccy2=c2, operation="addition")
 
-        return SomePrice(c1, q1 + q2, d1 if d1 > d2 else d2)
+        return SomePrice(c1, q1 + q2, max(d2, d1))
 
     def scalar_add(self, other: Numeric) -> "Price":
         ## TODO: **try** not casting other to Decimal.
@@ -1676,7 +1674,7 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
         if c1 != c2:
             raise IncompatibleCurrencyError(ccy1=c1, ccy2=c2, operation="subtraction")
 
-        return SomePrice(c1, q1 - q2, d1 if d1 > d2 else d2)
+        return SomePrice(c1, q1 - q2, max(d2, d1))
 
     def scalar_subtract(self, other: Numeric) -> "Price":
         ## TODO: **try** not casting other to Decimal.
@@ -1689,7 +1687,7 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
         return SomePrice(c, q * Decimal(other), d)
 
     def times(self, other: Numeric) -> "Money":
-        c, q, d = self
+        c, q, _d = self
         return SomeMoney(c, (q * Decimal(other)).quantize(c.quantizer), self.dov)
 
     def divide(self, other: Numeric) -> "Price":
@@ -1711,28 +1709,28 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
     def lt(self, other: "Price") -> bool:
         if not isinstance(other, SomePrice):
             return False
-        elif self.ccy != other.ccy:
+        if self.ccy != other.ccy:
             raise IncompatibleCurrencyError(ccy1=self.ccy, ccy2=other.ccy, operation="< comparison")
         return self.qty < other.qty
 
     def lte(self, other: "Price") -> bool:
         if not isinstance(other, SomePrice):
             return False
-        elif self.ccy != other.ccy:
+        if self.ccy != other.ccy:
             raise IncompatibleCurrencyError(ccy1=self.ccy, ccy2=other.ccy, operation="<= comparison")
         return self.qty <= other.qty
 
     def gt(self, other: "Price") -> bool:
         if not isinstance(other, SomePrice):
             return True
-        elif self.ccy != other.ccy:
+        if self.ccy != other.ccy:
             raise IncompatibleCurrencyError(ccy1=self.ccy, ccy2=other.ccy, operation="> comparison")
         return self.qty > other.qty
 
     def gte(self, other: "Price") -> bool:
         if not isinstance(other, SomePrice):
             return True
-        elif self.ccy != other.ccy:
+        if self.ccy != other.ccy:
             raise IncompatibleCurrencyError(ccy1=self.ccy, ccy2=other.ccy, operation=">= comparison")
         return self.qty >= other.qty
 
@@ -1791,11 +1789,10 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
         ## Attempt to get the FX rate:
         try:
             rate = FXRateService.default.query(ccy, to, asof, strict)  # type: ignore
-        except AttributeError as exc:
+        except AttributeError:
             if FXRateService.default is None:
                 raise ProgrammingError("Did you implement and set the default FX rate service?")
-            else:
-                raise exc
+            raise
 
         ## Do we have a rate?
         if rate is None:
@@ -1803,9 +1800,8 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
             if strict:
                 ## Yep:
                 raise FXRateLookupError(ccy, to, asof)
-            else:
-                ## Just return NA:
-                return NoPrice
+            ## Just return NA:
+            return NoPrice
 
         ## Compute and return:
         return SomePrice(to, qty * rate.value, asof)
