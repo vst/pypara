@@ -399,7 +399,7 @@ def dcc(name: str, altnames: set[str] | None = None, ccys: set[Currency] | None 
         DCCRegistry.register(dcc)
 
         ## Attach the dcc instance to the day count fraction calculation function (for whatever it is worth):
-        setattr(func, "__dcc", dcc)  # noqa: B010
+        setattr(func, "__dcc", dcc)
 
         ## Done, return the function (if above statement did not raise any exceptions):
         return func

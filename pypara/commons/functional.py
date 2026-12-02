@@ -42,4 +42,4 @@ def chunk(lst: list[_T], n: int) -> Iterable[list[_T]]:
     [[1, 2], [3, 4], [5]]
     """
     for x in range(0, len(lst), n):
-        yield lst[x : x + n]  # noqa: E203
+        yield lst[x : x + n]

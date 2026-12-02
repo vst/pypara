@@ -394,7 +394,7 @@ def test_registry_refuses_duplicates() -> None:
 
 def test_registered_function_carries_convention() -> None:
     for dcc in DCCRegistry.registry:
-        assert getattr(dcc.calculate_fraction_method, "__dcc") is dcc  # noqa: B009
+        assert getattr(dcc.calculate_fraction_method, "__dcc") is dcc
 
 
 @pytest.mark.parametrize("name", NAMES)

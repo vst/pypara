@@ -179,13 +179,11 @@ ignore = [
   "PLR0913", ##     3   https://docs.astral.sh/ruff/rules/too-many-arguments/
   "PYI034",  ##     3   https://docs.astral.sh/ruff/rules/non-self-return-type/
   "PYI036",  ##     3   https://docs.astral.sh/ruff/rules/bad-exit-annotation/
-  "RUF100",  ##     3   https://docs.astral.sh/ruff/rules/unused-noqa/
   "DTZ005",  ##     1   https://docs.astral.sh/ruff/rules/call-datetime-now-without-tzinfo/
   "N818",    ##     1   https://docs.astral.sh/ruff/rules/error-suffix-on-exception-name/
-  "RUF102",  ##     1   https://docs.astral.sh/ruff/rules/invalid-rule-code/
   ##
-  ## Number of Unique Codes : 27
-  ## Total Issues           : 556
+  ## Number of Unique Codes : 25
+  ## Total Issues           : 552
   ## <END-RUFF-IGNORE>
 ]
 

@@ -132,7 +132,7 @@ class FXRateService(metaclass=ABCMeta):
     """Provides an abstract class for serving foreign exchange rates."""
 
     #: Defines the default foreign exchange rate service for the runtime.
-    default: Optional["FXRateService"] = None  # noqa: E704
+    default: Optional["FXRateService"] = None
 
     #: Defines an FX rate query tuple.
     TQuery = tuple[Currency, Currency, Date]
