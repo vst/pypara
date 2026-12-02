@@ -809,9 +809,9 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
         ## Attempt to get the FX rate:
         try:
             rate = FXRateService.default.query(ccy, to, asof, strict)  # type: ignore
-        except AttributeError:
+        except AttributeError as exc:
             if FXRateService.default is None:
-                raise ProgrammingError("Did you implement and set the default FX rate service?")
+                raise ProgrammingError("Did you implement and set the default FX rate service?") from exc
             raise
 
         ## Do we have a rate?
@@ -1789,9 +1789,9 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
         ## Attempt to get the FX rate:
         try:
             rate = FXRateService.default.query(ccy, to, asof, strict)  # type: ignore
-        except AttributeError:
+        except AttributeError as exc:
             if FXRateService.default is None:
-                raise ProgrammingError("Did you implement and set the default FX rate service?")
+                raise ProgrammingError("Did you implement and set the default FX rate service?") from exc
             raise
 
         ## Do we have a rate?

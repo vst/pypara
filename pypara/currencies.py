@@ -320,8 +320,8 @@ class CurrencyRegistry:
         """
         try:
             return self.__registry[code]
-        except KeyError:
-            raise CurrencyLookupError(code)
+        except KeyError as exc:
+            raise CurrencyLookupError(code) from exc
 
     def has(self, code: str) -> bool:
         """

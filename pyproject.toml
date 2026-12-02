@@ -179,7 +179,6 @@ ignore = [
   "S101",    ##     5   https://docs.astral.sh/ruff/rules/assert/
   "UP046",   ##     5   https://docs.astral.sh/ruff/rules/non-pep695-generic-class/
   "A003",    ##     4   https://docs.astral.sh/ruff/rules/builtin-attribute-shadowing/
-  "B904",    ##     4   https://docs.astral.sh/ruff/rules/raise-without-from-inside-except/
   "N812",    ##     4   https://docs.astral.sh/ruff/rules/lowercase-imported-as-non-lowercase/
   "TRY004",  ##     4   https://docs.astral.sh/ruff/rules/type-check-without-type-error/
   "D100",    ##     3   https://docs.astral.sh/ruff/rules/undocumented-public-module/
@@ -196,8 +195,8 @@ ignore = [
   "N818",    ##     1   https://docs.astral.sh/ruff/rules/error-suffix-on-exception-name/
   "RUF102",  ##     1   https://docs.astral.sh/ruff/rules/invalid-rule-code/
   ##
-  ## Number of Unique Codes : 41
-  ## Total Issues           : 977
+  ## Number of Unique Codes : 40
+  ## Total Issues           : 973
   ## <END-RUFF-IGNORE>
 ]
 

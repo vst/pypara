@@ -842,8 +842,8 @@ def ensure_datetime(value: Date | DateTime | str, **kwargs: int) -> DateTime:
         ## We have a string. Attempt to parse and return with replacement:
         try:
             return parse(value).replace(**kwargs)  # type: ignore
-        except ParserError:
-            raise ValueError(f"Can not parse value into a date/time object: {value}")
+        except ParserError as exc:
+            raise ValueError(f"Can not parse value into a date/time object: {value}") from exc
 
     ## We have a problem here: Don't know how to convert other
     ## object. Raise a value error:
