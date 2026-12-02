@@ -18,21 +18,13 @@ __all__ = [
 
 from abc import ABC, abstractmethod
 from decimal import Decimal, DivisionByZero, InvalidOperation
-from typing import TYPE_CHECKING, Any, Callable, NamedTuple, Optional, TypeVar, Union, overload
+from typing import Any, Callable, NamedTuple, Optional, TypeGuard, TypeVar, Union, overload
 
 from .commons.errors import ProgrammingError
 from .commons.numbers import ZERO, Numeric
 from .commons.zeitgeist import Date
 from .currencies import Currency
 from .exchange import FXRateLookupError, FXRateService
-
-if TYPE_CHECKING:
-    from typing_extensions import TypeGuard
-else:
-    try:
-        from typing import TypeGuard
-    except ImportError:
-        from typing_extensions import TypeGuard
 
 
 class IncompatibleCurrencyError(ValueError):
