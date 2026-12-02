@@ -1,4 +1,6 @@
 """
+Provides currencies, monetary values, their arithmetic and conversions, and rudimentary accounting.
+
 :py:mod:`pypara` is a Python library for
 
 - encoding currencies and monetary value objects,

@@ -156,10 +156,9 @@ ignore = [
   ## rule.
 
   ## <BEGIN-RUFF-IGNORE>
-  "D401",    ##   172   https://docs.astral.sh/ruff/rules/non-imperative-mood/
+  "D401",    ##   176   https://docs.astral.sh/ruff/rules/non-imperative-mood/
   "D102",    ##   165   https://docs.astral.sh/ruff/rules/undocumented-public-method/
   "D103",    ##   132   https://docs.astral.sh/ruff/rules/undocumented-public-function/
-  "D205",    ##    51   https://docs.astral.sh/ruff/rules/missing-blank-line-after-summary/
   "ARG002",  ##    50   https://docs.astral.sh/ruff/rules/unused-method-argument/
   "D105",    ##    35   https://docs.astral.sh/ruff/rules/undocumented-magic-method/
   "PLR2004", ##    33   https://docs.astral.sh/ruff/rules/magic-value-comparison/
@@ -186,13 +185,12 @@ ignore = [
   "RUF100",  ##     3   https://docs.astral.sh/ruff/rules/unused-noqa/
   "D101",    ##     2   https://docs.astral.sh/ruff/rules/undocumented-public-class/
   "D104",    ##     1   https://docs.astral.sh/ruff/rules/undocumented-public-package/
-  "D400",    ##     1   https://docs.astral.sh/ruff/rules/missing-trailing-period/
   "DTZ005",  ##     1   https://docs.astral.sh/ruff/rules/call-datetime-now-without-tzinfo/
   "N818",    ##     1   https://docs.astral.sh/ruff/rules/error-suffix-on-exception-name/
   "RUF102",  ##     1   https://docs.astral.sh/ruff/rules/invalid-rule-code/
   ##
-  ## Number of Unique Codes : 34
-  ## Total Issues           : 789
+  ## Number of Unique Codes : 32
+  ## Total Issues           : 741
   ## <END-RUFF-IGNORE>
 ]
 

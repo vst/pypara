@@ -51,8 +51,7 @@ class CurrencyType(Enum):
 @dataclass(frozen=True, order=True)
 class Currency:
     """
-    Defines currency value object model which is extending ISO 4217 to embrace
-    other currency types.
+    Defines currency value object model which is extending ISO 4217 to embrace other currency types.
 
     Note that you should not call :class:`Currency` constructor directly, but
     instead use the :func:`Currency.of`. :func:`Currency.of` is responsible of
@@ -125,9 +124,9 @@ class Currency:
 
     def quantize(self, qty: Decimal) -> Decimal:
         """
-        Quantizes the decimal ``qty`` wrt to ccy's minor units fraction. Note that
-        the [ROUND HALF TO EVEN](https://en.wikipedia.org/wiki/Rounding) method
-        is used for rounding purposes.
+        Quantizes the decimal ``qty`` wrt to ccy's minor units fraction.
+
+        Note that the [ROUND HALF TO EVEN](https://en.wikipedia.org/wiki/Rounding) method is used for rounding purposes.
 
         **Note** that the HALF-TO-EVEN method is inherited from the default decimal context instead of
         explicitly passing it. Therefore, if call-site application is making changes to the default

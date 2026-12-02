@@ -262,8 +262,9 @@ class DateRange(Iterable[Date]):
     @classmethod
     def pivotal(cls, pivot: Date, n_prev: NaturalNumber, n_next: NaturalNumber) -> "DateRange":
         """
-        Creates a :py:class:`DateRange` as per given ``pivot`` date in time to create date range since ``prev`` years
-        back and ``next`` years forward.
+        Creates a :py:class:`DateRange` around the given ``pivot`` date in time.
+
+        The date range is since ``n_prev`` years back and until ``n_next`` years forward as per the pivot date.
 
         :param pivot: Pivot date in time.
         :param n_prev: Numbers to go back in years.
@@ -391,8 +392,10 @@ class DateRange(Iterable[Date]):
 
     def since_prev_year_end(self, years: PositiveInteger = _POS_INT_1, weekday: bool = False) -> "DateRange":
         """
-        Re-creates the date range starting from the previous ``years`` number of
-        years as per :py:attr:`DateRange.since`.
+        Re-creates the date range starting from a previous year end.
+
+        The new date range starts from the year end of the previous ``years`` number of years as per
+        :py:attr:`DateRange.since`.
 
         >>> DateRange(Date(2019, 12, 31), Date(2019, 12, 31)).since_prev_year_end(PositiveInteger(1))
         DateRange(since=datetime.date(2018, 12, 31), until=datetime.date(2019, 12, 31))
@@ -799,8 +802,9 @@ def get_quarter_end_stream(x: Date | None = None) -> Iterator[Date]:
 
 def ensure_datetime(value: Date | DateTime | str, **kwargs: int) -> DateTime:
     """
-    Attempts to convert the value to a `datetime.datetime` instance
-    with the date/time fields replaced by `kwargs` if given.
+    Attempts to convert the value to a `datetime.datetime` instance.
+
+    Date/time fields are replaced by `kwargs` if given.
 
     >>> ensure_datetime(Date(2015, 10, 10))
     datetime.datetime(2015, 10, 10, 0, 0)
@@ -850,8 +854,7 @@ def ensure_datetime(value: Date | DateTime | str, **kwargs: int) -> DateTime:
 
 def ensure_date(value: Date | DateTime | str, **kwargs: int) -> Date:
     """
-    Attempts to convert the value to a `datetime.date` instance with the
-    date fields replaced by `kwargs` if given.
+    Attempts to convert the value to a `datetime.date` instance with the date fields replaced by `kwargs` if given.
 
     >>> ensure_date(DateTime(2015, 10, 10))
     datetime.date(2015, 10, 10)

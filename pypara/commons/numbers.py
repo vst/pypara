@@ -174,8 +174,9 @@ Decimal('2E-12')
 
 def isum(xs: Iterable[DecimalLike], start: DecimalLike | None = None) -> DecimalLike:
     """
-    Computes the sum of an iterable of :py:class:`DecimalLike` values such as :py:class:`Amount` or
-    :py:class:`Quantity` including :py:class:`Decimal` itself.
+    Computes the sum of an iterable of :py:class:`DecimalLike` values.
+
+    Such values are of type :py:class:`Amount` or :py:class:`Quantity`, or :py:class:`Decimal` itself.
 
     The return type is the same as the input element type. The base condition is :py:const:`ZERO` of
     :py:class:`decimal.Decimal` type but cast to the type variable if required.

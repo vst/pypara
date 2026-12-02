@@ -179,6 +179,8 @@ def compile_general_ledger_program(
     read_journal_entries: ReadJournalEntries[_T],
 ) -> GeneralLedgerProgram[_T]:
     """
+    Builds a program which produces a general ledger for a period.
+
     Consumes implementations of the algebra and returns a program which consumes opening and closing dates and produces
     a general ledger.
 
