@@ -191,8 +191,7 @@ class ReadInitialBalances(Protocol):
     Type of functions which reads and returns initial balances.
     """
 
-    def __call__(self, period: DateRange) -> InitialBalances:
-        ...
+    def __call__(self, period: DateRange) -> InitialBalances: ...
 
 
 class GeneralLedgerProgram(Protocol[_T]):
@@ -200,8 +199,7 @@ class GeneralLedgerProgram(Protocol[_T]):
     Type definition of the program which builds general ledger.
     """
 
-    def __call__(self, period: DateRange) -> GeneralLedger[_T]:
-        ...
+    def __call__(self, period: DateRange) -> GeneralLedger[_T]: ...
 
 
 def compile_general_ledger_program(

@@ -71,7 +71,7 @@ class Money(ABC):
         Indicates that the money is a *defined* monetary value.
 
         >>> from pypara.currencies import Currencies
-        >>> Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1)).defined
+        >>> Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1)).defined
         True
         >>> Money.na().defined
         False
@@ -84,7 +84,7 @@ class Money(ABC):
         Indicates that the money is a *undefined* monetary value.
 
         >>> from pypara.currencies import Currencies
-        >>> Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1)).undefined
+        >>> Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1)).undefined
         False
         >>> Money.na().undefined
         True
@@ -283,9 +283,9 @@ class Money(ABC):
         combinator otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> fallback = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
-        >>> somemoney = Money.of(Currencies["EUR"], Decimal('2'), Date(2019, 1, 2))
-        >>> nonemoney = Money.of(None, Decimal('1'), None)
+        >>> fallback = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
+        >>> somemoney = Money.of(Currencies["EUR"], Decimal("2"), Date(2019, 1, 2))
+        >>> nonemoney = Money.of(None, Decimal("1"), None)
         >>> somemoney.or_else(lambda: fallback) is somemoney
         True
         >>> nonemoney.or_else(lambda: fallback) is fallback
@@ -301,16 +301,16 @@ class Money(ABC):
 
         >>> import datetime
         >>> from pypara.currencies import Currencies
-        >>> somemoney = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
-        >>> new = somemoney.fmap(lambda x: Money.of(x.ccy, x.qty + Decimal('1'), x.dov + datetime.timedelta(days=10)))
+        >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
+        >>> new = somemoney.fmap(lambda x: Money.of(x.ccy, x.qty + Decimal("1"), x.dov + datetime.timedelta(days=10)))
         >>> new.ccy.code
         'USD'
         >>> new.qty
         Decimal('2.00')
         >>> new.dov
         datetime.date(2019, 1, 11)
-        >>> nonemoney = Money.of(None, Decimal('1'), None)
-        >>> nonemoney.fmap(lambda sm: Money.of(sm.ccy, sm.qty + Decimal('1'), sm.dov)) is Money.na()
+        >>> nonemoney = Money.of(None, Decimal("1"), None)
+        >>> nonemoney.fmap(lambda sm: Money.of(sm.ccy, sm.qty + Decimal("1"), sm.dov)) is Money.na()
         True
         """
 
@@ -322,10 +322,10 @@ class Money(ABC):
         the application of the given combinator otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> somemoney = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> somemoney.dimap(lambda x: x.ccy.code, lambda: "EUR")
         'USD'
-        >>> nonemoney = Money.of(None, Decimal('1'), None)
+        >>> nonemoney = Money.of(None, Decimal("1"), None)
         >>> nonemoney.dimap(lambda x: x.ccy.code, lambda: "EUR")
         'EUR'
         """
@@ -358,7 +358,7 @@ class Money(ABC):
         otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> somemoney = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> somemoney.ccy_or(Currencies["EUR"]).code
         'USD'
         >>> nonemoney = Money.of(Currencies["USD"], None, None)
@@ -373,7 +373,7 @@ class Money(ABC):
         otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> somemoney = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> somemoney.ccy_or_none().code
         'USD'
         >>> nonemoney = Money.of(Currencies["USD"], None, None)
@@ -387,10 +387,10 @@ class Money(ABC):
         Returns the ``qty`` if the monetary value is *defined*, ``default`` otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> somemoney = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> somemoney.qty_or(Decimal(0))
         Decimal('1.00')
-        >>> nonemoney = Money.of(None, Decimal('1'), None)
+        >>> nonemoney = Money.of(None, Decimal("1"), None)
         >>> nonemoney.qty_or(Decimal(0))
         Decimal('0')
         """
@@ -401,10 +401,10 @@ class Money(ABC):
         Returns the ``qty`` if the monetary value is *defined*, ``0`` otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> somemoney = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> somemoney.qty_or_zero()
         Decimal('1.00')
-        >>> nonemoney = Money.of(None, Decimal('1'), None)
+        >>> nonemoney = Money.of(None, Decimal("1"), None)
         >>> nonemoney.qty_or_zero()
         Decimal('0')
         """
@@ -415,10 +415,10 @@ class Money(ABC):
         Returns the ``qty`` if the monetary value is *defined*, ``None`` otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> somemoney = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> somemoney.qty_or_none()
         Decimal('1.00')
-        >>> nonemoney = Money.of(None, Decimal('1'), None)
+        >>> nonemoney = Money.of(None, Decimal("1"), None)
         >>> nonemoney.qty_or_none() is None
         True
         """
@@ -430,13 +430,13 @@ class Money(ABC):
         call of provided combinator otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> somemoney = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
-        >>> somemoney.qty_or_else(lambda: Decimal('42'))
+        >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
+        >>> somemoney.qty_or_else(lambda: Decimal("42"))
         Decimal('1.00')
         >>> somemoney.qty_or_else(lambda: True)
         Decimal('1.00')
-        >>> nonemoney = Money.of(None, Decimal('1'), None)
-        >>> nonemoney.qty_or_else(lambda: Decimal('42'))
+        >>> nonemoney = Money.of(None, Decimal("1"), None)
+        >>> nonemoney.qty_or_else(lambda: Decimal("42"))
         Decimal('42')
         >>> nonemoney.qty_or_else(lambda: False)
         False
@@ -450,11 +450,11 @@ class Money(ABC):
         combinator otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> somemoney = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
-        >>> somemoney.qty_map(lambda x: x + Decimal('1'), lambda: Decimal('42'))
+        >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
+        >>> somemoney.qty_map(lambda x: x + Decimal("1"), lambda: Decimal("42"))
         Decimal('2.00')
-        >>> nonemoney = Money.of(None, Decimal('1'), None)
-        >>> nonemoney.qty_map(lambda x: x + Decimal('1'), lambda: Decimal('42'))
+        >>> nonemoney = Money.of(None, Decimal("1"), None)
+        >>> nonemoney.qty_map(lambda x: x + Decimal("1"), lambda: Decimal("42"))
         Decimal('42')
         """
 
@@ -464,7 +464,7 @@ class Money(ABC):
         Returns the ``dov`` if the monetary value is *defined*, ``default`` otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> somemoney = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> somemoney.dov_or(Date(2001, 1, 1))
         datetime.date(2019, 1, 1)
         >>> nonemoney = Money.of(None, None, Date(2019, 1, 1))
@@ -479,7 +479,7 @@ class Money(ABC):
         otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> somemoney = Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> somemoney = Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> somemoney.dov_or_none()
         datetime.date(2019, 1, 1)
         >>> nonemoney = Money.of(None, None, Date(2019, 1, 1))
@@ -518,7 +518,7 @@ class Money(ABC):
         >>> from pypara.currencies import Currencies
         >>> Money.is_none(Money.na())
         True
-        >>> Money.is_none(Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1)))
+        >>> Money.is_none(Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1)))
         False
         """
         return x.undefined
@@ -531,7 +531,7 @@ class Money(ABC):
         >>> from pypara.currencies import Currencies
         >>> Money.is_some(Money.na())
         False
-        >>> Money.is_some(Money.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1)))
+        >>> Money.is_some(Money.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1)))
         True
         """
         return x.defined
@@ -553,83 +553,64 @@ class Money(ABC):
         """
 
     @abstractmethod
-    def __bool__(self) -> bool:
-        ...
+    def __bool__(self) -> bool: ...
 
     @abstractmethod
-    def __eq__(self, other: Any) -> bool:
-        ...
+    def __eq__(self, other: Any) -> bool: ...
 
     @abstractmethod
-    def __abs__(self) -> "Money":
-        ...
+    def __abs__(self) -> "Money": ...
 
     @abstractmethod
-    def __float__(self) -> float:
-        ...
+    def __float__(self) -> float: ...
 
     @abstractmethod
-    def __int__(self) -> int:
-        ...
+    def __int__(self) -> int: ...
 
     @overload
-    def __round__(self) -> int:
-        ...
+    def __round__(self) -> int: ...
 
     @overload
-    def __round__(self, ndigits: None) -> int:
-        ...
+    def __round__(self, ndigits: None) -> int: ...
 
     @overload
-    def __round__(self, ndigits: int) -> "Money":
-        ...
+    def __round__(self, ndigits: int) -> "Money": ...
 
     def __round__(self, ndigits: Optional[int] = 0) -> Union["Money", int]:
         return self.round(ndigits or 0)
 
     @abstractmethod
-    def __neg__(self) -> "Money":
-        ...
+    def __neg__(self) -> "Money": ...
 
     @abstractmethod
-    def __pos__(self) -> "Money":
-        ...
+    def __pos__(self) -> "Money": ...
 
     @abstractmethod
-    def __add__(self, other: "Money") -> "Money":
-        ...
+    def __add__(self, other: "Money") -> "Money": ...
 
     @abstractmethod
-    def __sub__(self, other: "Money") -> "Money":
-        ...
+    def __sub__(self, other: "Money") -> "Money": ...
 
     @abstractmethod
-    def __mul__(self, other: Numeric) -> "Money":
-        ...
+    def __mul__(self, other: Numeric) -> "Money": ...
 
     @abstractmethod
-    def __truediv__(self, other: Numeric) -> "Money":
-        ...
+    def __truediv__(self, other: Numeric) -> "Money": ...
 
     @abstractmethod
-    def __floordiv__(self, other: Numeric) -> "Money":
-        ...
+    def __floordiv__(self, other: Numeric) -> "Money": ...
 
     @abstractmethod
-    def __lt__(self, other: "Money") -> bool:
-        ...
+    def __lt__(self, other: "Money") -> bool: ...
 
     @abstractmethod
-    def __le__(self, other: "Money") -> bool:
-        ...
+    def __le__(self, other: "Money") -> bool: ...
 
     @abstractmethod
-    def __gt__(self, other: "Money") -> bool:
-        ...
+    def __gt__(self, other: "Money") -> bool: ...
 
     @abstractmethod
-    def __ge__(self, other: "Money") -> bool:
-        ...
+    def __ge__(self, other: "Money") -> bool: ...
 
 
 class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decimal), ("dov", Date)])):
@@ -1055,7 +1036,7 @@ class Price(ABC):
         Indicates that the price is a *defined* monetary value.
 
         >>> from pypara.currencies import Currencies
-        >>> Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1)).defined
+        >>> Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1)).defined
         True
         >>> Price.na().defined
         False
@@ -1068,7 +1049,7 @@ class Price(ABC):
         Indicates that the price is a *undefined* monetary value.
 
         >>> from pypara.currencies import Currencies
-        >>> Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1)).undefined
+        >>> Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1)).undefined
         False
         >>> Price.na().undefined
         True
@@ -1279,9 +1260,9 @@ class Price(ABC):
         combinator otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> fallback = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
-        >>> someprice = Price.of(Currencies["EUR"], Decimal('2'), Date(2019, 1, 2))
-        >>> noneprice = Price.of(None, Decimal('1'), None)
+        >>> fallback = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
+        >>> someprice = Price.of(Currencies["EUR"], Decimal("2"), Date(2019, 1, 2))
+        >>> noneprice = Price.of(None, Decimal("1"), None)
         >>> someprice.or_else(lambda: fallback) is someprice
         True
         >>> noneprice.or_else(lambda: fallback) is fallback
@@ -1297,16 +1278,16 @@ class Price(ABC):
 
         >>> import datetime
         >>> from pypara.currencies import Currencies
-        >>> someprice = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
-        >>> new = someprice.fmap(lambda x: Price.of(x.ccy, x.qty + Decimal('1'), x.dov + datetime.timedelta(days=10)))
+        >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
+        >>> new = someprice.fmap(lambda x: Price.of(x.ccy, x.qty + Decimal("1"), x.dov + datetime.timedelta(days=10)))
         >>> new.ccy.code
         'USD'
         >>> new.qty
         Decimal('2')
         >>> new.dov
         datetime.date(2019, 1, 11)
-        >>> noneprice = Price.of(None, Decimal('1'), None)
-        >>> noneprice.fmap(lambda sp: Price.of(sp.ccy, sp.qty + Decimal('1'), sp.dov)) is Price.na()
+        >>> noneprice = Price.of(None, Decimal("1"), None)
+        >>> noneprice.fmap(lambda sp: Price.of(sp.ccy, sp.qty + Decimal("1"), sp.dov)) is Price.na()
         True
         """
 
@@ -1318,10 +1299,10 @@ class Price(ABC):
         the application of the given combinator otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> someprice = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> someprice.dimap(lambda x: x.ccy.code, lambda: "EUR")
         'USD'
-        >>> noneprice = Price.of(None, Decimal('1'), None)
+        >>> noneprice = Price.of(None, Decimal("1"), None)
         >>> noneprice.dimap(lambda x: x.ccy.code, lambda: "EUR")
         'EUR'
         """
@@ -1353,7 +1334,7 @@ class Price(ABC):
         otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> someprice = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> someprice.ccy_or(Currencies["EUR"]).code
         'USD'
         >>> someprice = Price.of(Currencies["USD"], None, None)
@@ -1368,7 +1349,7 @@ class Price(ABC):
         otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> someprice = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> someprice.ccy_or_none().code
         'USD'
         >>> someprice = Price.of(Currencies["USD"], None, None)
@@ -1383,10 +1364,10 @@ class Price(ABC):
         otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> someprice = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> someprice.qty_or(Decimal(0))
         Decimal('1')
-        >>> noneprice = Price.of(None, Decimal('1'), None)
+        >>> noneprice = Price.of(None, Decimal("1"), None)
         >>> noneprice.qty_or(Decimal(0))
         Decimal('0')
         """
@@ -1398,10 +1379,10 @@ class Price(ABC):
         otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> someprice = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> someprice.qty_or_zero()
         Decimal('1')
-        >>> noneprice = Price.of(None, Decimal('1'), None)
+        >>> noneprice = Price.of(None, Decimal("1"), None)
         >>> noneprice.qty_or_zero()
         Decimal('0')
         """
@@ -1413,10 +1394,10 @@ class Price(ABC):
         otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> someprice = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> someprice.qty_or_none()
         Decimal('1')
-        >>> noneprice = Price.of(None, Decimal('1'), None)
+        >>> noneprice = Price.of(None, Decimal("1"), None)
         >>> noneprice.qty_or_none() is None
         True
         """
@@ -1428,13 +1409,13 @@ class Price(ABC):
         call of provided combinator otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> someprice = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
-        >>> someprice.qty_or_else(lambda: Decimal('42'))
+        >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
+        >>> someprice.qty_or_else(lambda: Decimal("42"))
         Decimal('1')
         >>> someprice.qty_or_else(lambda: True)
         Decimal('1')
-        >>> noneprice = Price.of(None, Decimal('1'), None)
-        >>> noneprice.qty_or_else(lambda: Decimal('42'))
+        >>> noneprice = Price.of(None, Decimal("1"), None)
+        >>> noneprice.qty_or_else(lambda: Decimal("42"))
         Decimal('42')
         >>> noneprice.qty_or_else(lambda: False)
         False
@@ -1448,11 +1429,11 @@ class Price(ABC):
         combinator otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> someprice = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
-        >>> someprice.qty_map(lambda x: x + Decimal('1'), lambda: Decimal('42'))
+        >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
+        >>> someprice.qty_map(lambda x: x + Decimal("1"), lambda: Decimal("42"))
         Decimal('2')
-        >>> noneprice = Price.of(None, Decimal('1'), None)
-        >>> noneprice.qty_map(lambda x: x + Decimal('1'), lambda: Decimal('42'))
+        >>> noneprice = Price.of(None, Decimal("1"), None)
+        >>> noneprice.qty_map(lambda x: x + Decimal("1"), lambda: Decimal("42"))
         Decimal('42')
         """
 
@@ -1463,7 +1444,7 @@ class Price(ABC):
         otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> someprice = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> someprice.dov_or(Date(2001, 1, 1))
         datetime.date(2019, 1, 1)
         >>> noneprice = Price.of(None, None, Date(2019, 1, 1))
@@ -1478,7 +1459,7 @@ class Price(ABC):
         otherwise.
 
         >>> from pypara.currencies import Currencies
-        >>> someprice = Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1))
+        >>> someprice = Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1))
         >>> someprice.dov_or_none()
         datetime.date(2019, 1, 1)
         >>> noneprice = Price.of(None, None, Date(2019, 1, 1))
@@ -1524,7 +1505,7 @@ class Price(ABC):
         >>> from pypara.currencies import Currencies
         >>> Price.is_none(Price.na())
         True
-        >>> Price.is_none(Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1)))
+        >>> Price.is_none(Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1)))
         False
         """
         return x.undefined
@@ -1537,7 +1518,7 @@ class Price(ABC):
         >>> from pypara.currencies import Currencies
         >>> Price.is_some(Price.na())
         False
-        >>> Price.is_some(Price.of(Currencies["USD"], Decimal('1'), Date(2019, 1, 1)))
+        >>> Price.is_some(Price.of(Currencies["USD"], Decimal("1"), Date(2019, 1, 1)))
         True
         """
         return x.defined
@@ -1552,83 +1533,64 @@ class Price(ABC):
         return SomePrice(ccy, qty, dov)
 
     @abstractmethod
-    def __bool__(self) -> bool:
-        ...
+    def __bool__(self) -> bool: ...
 
     @abstractmethod
-    def __eq__(self, other: Any) -> bool:
-        ...
+    def __eq__(self, other: Any) -> bool: ...
 
     @abstractmethod
-    def __abs__(self) -> "Price":
-        ...
+    def __abs__(self) -> "Price": ...
 
     @abstractmethod
-    def __float__(self) -> float:
-        ...
+    def __float__(self) -> float: ...
 
     @abstractmethod
-    def __int__(self) -> int:
-        ...
+    def __int__(self) -> int: ...
 
     @overload
-    def __round__(self) -> int:
-        ...
+    def __round__(self) -> int: ...
 
     @overload
-    def __round__(self, ndigits: None) -> int:
-        ...
+    def __round__(self, ndigits: None) -> int: ...
 
     @overload
-    def __round__(self, ndigits: int) -> "Price":
-        ...
+    def __round__(self, ndigits: int) -> "Price": ...
 
     def __round__(self, ndigits: Optional[int] = 0) -> Union["Price", int]:
         return self.round(ndigits or 0)
 
     @abstractmethod
-    def __neg__(self) -> "Price":
-        ...
+    def __neg__(self) -> "Price": ...
 
     @abstractmethod
-    def __pos__(self) -> "Price":
-        ...
+    def __pos__(self) -> "Price": ...
 
     @abstractmethod
-    def __add__(self, other: "Price") -> "Price":
-        ...
+    def __add__(self, other: "Price") -> "Price": ...
 
     @abstractmethod
-    def __sub__(self, other: "Price") -> "Price":
-        ...
+    def __sub__(self, other: "Price") -> "Price": ...
 
     @abstractmethod
-    def __mul__(self, other: Numeric) -> "Price":
-        ...
+    def __mul__(self, other: Numeric) -> "Price": ...
 
     @abstractmethod
-    def __truediv__(self, other: Numeric) -> "Price":
-        ...
+    def __truediv__(self, other: Numeric) -> "Price": ...
 
     @abstractmethod
-    def __floordiv__(self, other: Numeric) -> "Price":
-        ...
+    def __floordiv__(self, other: Numeric) -> "Price": ...
 
     @abstractmethod
-    def __lt__(self, other: "Price") -> bool:
-        ...
+    def __lt__(self, other: "Price") -> bool: ...
 
     @abstractmethod
-    def __le__(self, other: "Price") -> bool:
-        ...
+    def __le__(self, other: "Price") -> bool: ...
 
     @abstractmethod
-    def __gt__(self, other: "Price") -> bool:
-        ...
+    def __gt__(self, other: "Price") -> bool: ...
 
     @abstractmethod
-    def __ge__(self, other: "Price") -> bool:
-        ...
+    def __ge__(self, other: "Price") -> bool: ...
 
 
 class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decimal), ("dov", Date)])):

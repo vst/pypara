@@ -176,5 +176,4 @@ class ReadJournalEntries(Protocol[_T]):
     Type of functions which read journal entries from a source.
     """
 
-    def __call__(self, period: DateRange) -> Iterable[JournalEntry[_T]]:
-        ...
+    def __call__(self, period: DateRange) -> Iterable[JournalEntry[_T]]: ...

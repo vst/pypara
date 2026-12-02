@@ -277,7 +277,7 @@ class CurrencyRegistry:
         Attempts to add the currency to the registry.
 
         >>> with Currencies as register:
-        ...    register(Currency.of("AED", "UAE Dirham", 2, CurrencyType.MONEY))
+        ...     register(Currency.of("AED", "UAE Dirham", 2, CurrencyType.MONEY))
         Traceback (most recent call last):
         ...
         ValueError: Currency AED is already registered.

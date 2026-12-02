@@ -260,7 +260,7 @@ def weirdiv(dividend: Optional[Decimal], divisor: Optional[Decimal]) -> Decimal:
     Decimal('0')
     >>> weirdiv(Decimal(0), None)
     Decimal('0')
-    >>> weirdiv(Decimal(1), None) > 10 ** 10
+    >>> weirdiv(Decimal(1), None) > 10**10
     True
     >>> weirdiv(Decimal(9), Decimal(3))
     Decimal('3')

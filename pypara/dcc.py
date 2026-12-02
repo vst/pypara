@@ -88,31 +88,31 @@ def _last_payment_date(start: Date, asof: Date, frequency: Union[int, Decimal], 
     """
     Returns the last coupon payment date.
 
-    >>> _last_payment_date(datetime.date(2014,  1,  1), datetime.date(2015, 12, 31), 1)
+    >>> _last_payment_date(datetime.date(2014, 1, 1), datetime.date(2015, 12, 31), 1)
     datetime.date(2015, 1, 1)
 
-    >>> _last_payment_date(datetime.date(2015,  1,  1), datetime.date(2015, 12, 31), 1)
+    >>> _last_payment_date(datetime.date(2015, 1, 1), datetime.date(2015, 12, 31), 1)
     datetime.date(2015, 1, 1)
 
-    >>> _last_payment_date(datetime.date(2014,  1,  1), datetime.date(2015, 12, 31), 2)
+    >>> _last_payment_date(datetime.date(2014, 1, 1), datetime.date(2015, 12, 31), 2)
     datetime.date(2015, 7, 1)
 
-    >>> _last_payment_date(datetime.date(2014,  1,  1), datetime.date(2015,  8, 31), 2)
+    >>> _last_payment_date(datetime.date(2014, 1, 1), datetime.date(2015, 8, 31), 2)
     datetime.date(2015, 7, 1)
 
-    >>> _last_payment_date(datetime.date(2014,  1,  1), datetime.date(2015,  4, 30), 2)
+    >>> _last_payment_date(datetime.date(2014, 1, 1), datetime.date(2015, 4, 30), 2)
     datetime.date(2015, 1, 1)
 
-    >>> _last_payment_date(datetime.date(2014,  6,  1), datetime.date(2015,  4, 30), 1)
+    >>> _last_payment_date(datetime.date(2014, 6, 1), datetime.date(2015, 4, 30), 1)
     datetime.date(2014, 6, 1)
 
-    >>> _last_payment_date(datetime.date(2008,  7,  7), datetime.date(2015, 10,  6), 4)
+    >>> _last_payment_date(datetime.date(2008, 7, 7), datetime.date(2015, 10, 6), 4)
     datetime.date(2015, 7, 7)
 
-    >>> _last_payment_date(datetime.date(2014, 12,  9), datetime.date(2015, 12,  4), 1)
+    >>> _last_payment_date(datetime.date(2014, 12, 9), datetime.date(2015, 12, 4), 1)
     datetime.date(2014, 12, 9)
 
-    >>> _last_payment_date(datetime.date(2012, 12, 15), datetime.date(2016,  1,  6), 2)
+    >>> _last_payment_date(datetime.date(2012, 12, 15), datetime.date(2016, 1, 6), 2)
     datetime.date(2015, 12, 15)
 
     >>> _last_payment_date(datetime.date(2012, 12, 15), datetime.date(2015, 12, 31), 2)
@@ -151,10 +151,10 @@ def _next_payment_date(start: Date, frequency: Union[int, Decimal], eom: Optiona
     """
     Returns the last coupon payment date.
 
-    >>> _next_payment_date(datetime.date(2014,  1,  1), 1, None)
+    >>> _next_payment_date(datetime.date(2014, 1, 1), 1, None)
     datetime.date(2015, 1, 1)
 
-    >>> _next_payment_date(datetime.date(2014,  1,  1), 1, 15)
+    >>> _next_payment_date(datetime.date(2014, 1, 1), 1, 15)
     datetime.date(2015, 1, 15)
     """
     ## Get the number of months to move forward:

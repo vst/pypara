@@ -396,5 +396,4 @@ class ReadChartOfAccounts(Protocol):
     Type of functions which read chart-of-accounts from a source.
     """
 
-    def __call__(self) -> COA:
-        ...
+    def __call__(self) -> COA: ...
