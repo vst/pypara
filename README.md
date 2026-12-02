@@ -11,45 +11,75 @@
 
 ## Development Notes
 
-Enter the Nix shell:
+The development environment is provided by a [Nix] flake. Enter the development
+shell:
 
 ```sh
-nix-shell
+nix develop
 ```
 
-Run the test suite:
+The default shell comes with Python 3.13. There is another shell with Python
+3.14:
 
 ```sh
-python -m nox
+nix develop .#py314
 ```
 
-> **Note:** Since we are under Nix shell, `nox` command will attempt to use its
-> own Python interpreter pinned during `nox` installation. We want our own
-> interpreter to be used during `nox` checks.
+> **Note:** The shell installs the package in editable mode into the `tmp/`
+> directory. This is required, because the package reads its version from the
+> installed distribution metadata.
 
-Alternatively:
+Tasks are run with [just]. List available recipes:
 
 ```sh
-nix-shell --argstr python python39  --run "python -m nox"
-nix-shell --argstr python python310 --run "python -m nox"
-nix-shell --argstr python python311 --run "python -m nox"
+just
 ```
 
-> **Note:** Python 3.9 test are not added to GitHub Actions test workflow. It
-> takes very long to setup the Nix shell as Python 3.9 packages are no longer
-> fetched from the cache.
+Run all checks, namely format checks, linters, the type checker and the test
+suite:
+
+```sh
+just check
+```
+
+Format the codebase:
+
+```sh
+just format
+```
+
+Run the test suite only, which consists of unit tests and doctests:
+
+```sh
+just test
+```
+
+Build the package and run its test suite for all supported Python versions in
+the Nix sandbox:
+
+```sh
+nix flake check
+```
 
 ## Publishing
 
-Building a package and uploading it to PyPI is handled by the GitHub Action upon
-successful GitHub Release (using Release Please Action).
+Changes are committed as per [Conventional Commits]. [Release Please] maintains
+a release pull request as releasable changes land on the `main` branch. Merging
+the release pull request creates the GitHub release, upon which the package is
+built and uploaded to PyPI by the release workflow using [trusted publishing].
 
 However, in the event of emergency, you can still manually build a package and
 upload it to PyPI:
 
 ```sh
 rm -Rf dist/
-python -m build
-twine check dist/*
-twine upload -s dist/*
+python -m build --no-isolation
+twine check --strict dist/*
+twine upload dist/*
 ```
+
+[Conventional Commits]: https://www.conventionalcommits.org
+[Nix]: https://nixos.org
+[Release Please]: https://github.com/googleapis/release-please
+[just]: https://just.systems
+[trusted publishing]: https://docs.pypi.org/trusted-publishers/
