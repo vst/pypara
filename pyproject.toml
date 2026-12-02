@@ -10,7 +10,8 @@ version = "0.1.1"
 description = "Currencies, Monetary Value Arithmetic/Conversion and Some Type Convenience"
 keywords = ["finance"]
 readme = "README.md"
-license = { text = "BSD License" }
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
 authors = [{ name = "Vehbi Sinan Tunalioglu", email = "vst@vsthost.com" }]
 
 requires-python = ">=3.13"
@@ -18,11 +19,11 @@ requires-python = ">=3.13"
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: BSD License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
 ]
 
 dependencies = ["python-dateutil<3.0"]
@@ -40,7 +41,7 @@ Changelog = "https://github.com/vst/pypara/blob/main/CHANGELOG.md"
 
 [build-system]
 
-requires = ["setuptools"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 ######################
