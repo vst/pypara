@@ -1,3 +1,5 @@
+"""Tests money value objects."""
+
 import datetime
 from decimal import Decimal
 

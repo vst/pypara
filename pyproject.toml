@@ -175,21 +175,17 @@ ignore = [
   "A003",    ##     4   https://docs.astral.sh/ruff/rules/builtin-attribute-shadowing/
   "N812",    ##     4   https://docs.astral.sh/ruff/rules/lowercase-imported-as-non-lowercase/
   "TRY004",  ##     4   https://docs.astral.sh/ruff/rules/type-check-without-type-error/
-  "D100",    ##     3   https://docs.astral.sh/ruff/rules/undocumented-public-module/
-  "D107",    ##     3   https://docs.astral.sh/ruff/rules/undocumented-public-init/
   "DTZ011",  ##     3   https://docs.astral.sh/ruff/rules/call-date-today/
   "PLR0913", ##     3   https://docs.astral.sh/ruff/rules/too-many-arguments/
   "PYI034",  ##     3   https://docs.astral.sh/ruff/rules/non-self-return-type/
   "PYI036",  ##     3   https://docs.astral.sh/ruff/rules/bad-exit-annotation/
   "RUF100",  ##     3   https://docs.astral.sh/ruff/rules/unused-noqa/
-  "D101",    ##     2   https://docs.astral.sh/ruff/rules/undocumented-public-class/
-  "D104",    ##     1   https://docs.astral.sh/ruff/rules/undocumented-public-package/
   "DTZ005",  ##     1   https://docs.astral.sh/ruff/rules/call-datetime-now-without-tzinfo/
   "N818",    ##     1   https://docs.astral.sh/ruff/rules/error-suffix-on-exception-name/
   "RUF102",  ##     1   https://docs.astral.sh/ruff/rules/invalid-rule-code/
   ##
-  ## Number of Unique Codes : 31
-  ## Total Issues           : 565
+  ## Number of Unique Codes : 27
+  ## Total Issues           : 556
   ## <END-RUFF-IGNORE>
 ]
 

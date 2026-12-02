@@ -92,6 +92,7 @@ class Verbatim:
     """Provides a wrapper which represents the wrapped value in a way which is stable across runs."""
 
     def __init__(self, value: object) -> None:
+        """Wrap the value."""
         self.value = value
 
     def __repr__(self) -> str:

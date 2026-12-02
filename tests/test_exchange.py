@@ -24,6 +24,7 @@ class StubFXRateService(FXRateService):
     """Provides an FX rate service which serves given rates and records queries it receives."""
 
     def __init__(self, rates: dict[tuple[Currency, Currency], Decimal]) -> None:
+        """Initialize the service with rates to serve by currency pairs."""
         self.rates = rates
         self.calls: list[tuple[Currency, Currency, datetime.date, bool]] = []
 

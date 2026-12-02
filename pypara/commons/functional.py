@@ -1,3 +1,5 @@
+"""This module provides functional programming helpers."""
+
 __all__ = ["identity"]
 
 from collections.abc import Iterable

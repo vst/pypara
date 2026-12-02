@@ -811,6 +811,8 @@ class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decim
 
 
 class NoneMoney(Money):
+    """Provides an *undefined* money object model."""
+
     __slots__ = ()
 
     @property
@@ -1748,6 +1750,8 @@ class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decim
 
 
 class NonePrice(Price):
+    """Provides an *undefined* price object model."""
+
     __slots__ = ()
 
     @property

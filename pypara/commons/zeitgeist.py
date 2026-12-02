@@ -93,6 +93,7 @@ class OpenDateRange:
     """
 
     def __init__(self, start: Date | None = None, end: Date | None = None) -> None:
+        """Initialize the date range with optional start and end dates."""
         ## Cast the start date:
         self.start = start
 

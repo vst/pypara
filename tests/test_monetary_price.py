@@ -1,3 +1,5 @@
+"""Tests price value objects."""
+
 import datetime
 from decimal import Decimal
 
