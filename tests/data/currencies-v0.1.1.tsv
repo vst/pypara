@@ -1,0 +1,189 @@
+code	name	decimals	type
+AED	UAE Dirham	2	MONEY
+AFN	Afghani	2	MONEY
+ALL	Lek	2	MONEY
+AMD	Armenian Dram	2	MONEY
+ANG	Netherlands Antillean Guilder	2	MONEY
+AOA	Kwanza	2	MONEY
+ARS	Argentine Peso	2	MONEY
+AUD	Australian Dollar	2	MONEY
+AWG	Aruban Florin	2	MONEY
+AZN	Azerbaijani Manat	2	MONEY
+BAM	Convertible Mark	2	MONEY
+BBD	Barbados Dollar	2	MONEY
+BCH	Bitcoin Cash	-1	CRYPTO
+BDT	Taka	2	MONEY
+BGN	Bulgarian Lev	2	MONEY
+BHD	Bahraini Dinar	3	MONEY
+BIF	Burundi Franc	0	MONEY
+BMD	Bermudian Dollar	2	MONEY
+BND	Brunei Dollar	2	MONEY
+BOB	Boliviano	2	MONEY
+BOV	Mvdol	2	MONEY
+BRL	Brazilian Real	2	MONEY
+BSD	Bahamian Dollar	2	MONEY
+BTC	Bitcoin	-1	CRYPTO
+BTN	Ngultrum	2	MONEY
+BWP	Pula	2	MONEY
+BYR	Belarusian Ruble	0	MONEY
+BZD	Belize Dollar	2	MONEY
+CAD	Canadian Dollar	2	MONEY
+CDF	Congolese Franc	2	MONEY
+CHE	WIR Euro	2	MONEY
+CHF	Swiss Franc	2	MONEY
+CHW	WIR Franc	2	MONEY
+CLF	Unidad de Fomento	4	MONEY
+CLP	Chilean Peso	0	MONEY
+CNH	Yuan Renminbi (Off-shore)	2	MONEY
+CNY	Yuan Renminbi	2	MONEY
+COP	Colombian Peso	2	MONEY
+COU	Unidad de Valor Real	2	MONEY
+CRC	Costa Rican Colon	2	MONEY
+CUC	Peso Convertible	2	MONEY
+CUP	Cuban Peso	2	MONEY
+CVE	Cape Verdean Escudo	2	MONEY
+CZK	Czech Koruna	2	MONEY
+DASH	Dash	-1	CRYPTO
+DJF	Djibouti Franc	0	MONEY
+DKK	Danish Krone	2	MONEY
+DOGE	Dogecoin	-1	CRYPTO
+DOP	Dominican Peso	2	MONEY
+DZD	Algerian Dinar	2	MONEY
+EGP	Egyptian Pound	2	MONEY
+EOS	EOSIO	-1	CRYPTO
+ERN	Nakfa	2	MONEY
+ETB	Ethiopian Birr	2	MONEY
+ETC	Ethereum Classic	-1	CRYPTO
+ETH	Ethereum	-1	CRYPTO
+EUR	Euro	2	MONEY
+FJD	Fiji Dollar	2	MONEY
+FKP	Falkland Islands Pound	2	MONEY
+GBP	Pound Sterling	2	MONEY
+GEL	Lari	2	MONEY
+GHS	Ghana Cedi	2	MONEY
+GIP	Gibraltar Pound	2	MONEY
+GMD	Dalasi	2	MONEY
+GNF	Guinea Franc	0	MONEY
+GTQ	Quetzal	2	MONEY
+GYD	Guyana Dollar	2	MONEY
+HKD	Hong Kong Dollar	2	MONEY
+HNL	Lempira	2	MONEY
+HRK	Kuna	2	MONEY
+HTG	Gourde	2	MONEY
+HUF	Forint	2	MONEY
+IDR	Rupiah	2	MONEY
+ILS	New Israeli Sheqel	2	MONEY
+INR	Indian Rupee	2	MONEY
+IOT	IOTA	-1	CRYPTO
+IQD	Iraqi Dinar	3	MONEY
+IRR	Iranian Rial	2	MONEY
+ISK	Iceland Krona	0	MONEY
+JMD	Jamaican Dollar	2	MONEY
+JOD	Jordanian Dinar	3	MONEY
+JPY	Yen	0	MONEY
+KES	Kenyan Shilling	2	MONEY
+KGS	Som	2	MONEY
+KHR	Riel	2	MONEY
+KMF	Comoro Franc	0	MONEY
+KPW	North Korean Won	2	MONEY
+KRW	Won	0	MONEY
+KWD	Kuwaiti Dinar	3	MONEY
+KYD	Cayman Islands Dollar	2	MONEY
+KZT	Tenge	2	MONEY
+LAK	Kip	2	MONEY
+LBP	Lebanese Pound	2	MONEY
+LINK	Chainlink	-1	CRYPTO
+LKR	Sri Lanka Rupee	2	MONEY
+LRD	Liberian Dollar	2	MONEY
+LSL	Loti	2	MONEY
+LTC	Litecoin	-1	CRYPTO
+LYD	Libyan Dinar	3	MONEY
+MAD	Moroccan Dirham	2	MONEY
+MDL	Moldovan Leu	2	MONEY
+MGA	Malagasy Ariary	2	MONEY
+MKD	Denar	2	MONEY
+MMK	Kyat	2	MONEY
+MNT	Tugrik	2	MONEY
+MOP	Pataca	2	MONEY
+MRO	Ouguiya	2	MONEY
+MUR	Mauritius Rupee	2	MONEY
+MVR	Rufiyaa	2	MONEY
+MWK	Kwacha	2	MONEY
+MXN	Mexican Peso	2	MONEY
+MXV	Mexican Unidad de Inversion (UDI)	2	MONEY
+MYR	Malaysian Ringgit	2	MONEY
+MZN	Mozambique Metical	2	MONEY
+NAD	Namibia Dollar	2	MONEY
+NEO	NEO	-1	CRYPTO
+NGN	Naira	2	MONEY
+NIO	Cordoba Oro	2	MONEY
+NOK	Norwegian Krone	2	MONEY
+NPR	Nepalese Rupee	2	MONEY
+NZD	New Zealand Dollar	2	MONEY
+OMG	OmiseGO	-1	CRYPTO
+OMR	Rial Omani	3	MONEY
+PAB	Balboa	2	MONEY
+PEN	Nuevo Sol	2	MONEY
+PGK	Kina	2	MONEY
+PHP	Philippine Peso	2	MONEY
+PKR	Pakistan Rupee	2	MONEY
+PLN	Zloty	2	MONEY
+PYG	Guarani	0	MONEY
+QAR	Qatari Rial	2	MONEY
+RON	Romanian Leu	2	MONEY
+RSD	Serbian Dinar	2	MONEY
+RUB	Russian Ruble	2	MONEY
+RWF	Rwanda Franc	0	MONEY
+SAR	Saudi Riyal	2	MONEY
+SBD	Solomon Islands Dollar	2	MONEY
+SCR	Seychelles Rupee	2	MONEY
+SDG	Sudanese Pound	2	MONEY
+SEK	Swedish Krona	2	MONEY
+SGD	Singapore Dollar	2	MONEY
+SHP	Saint Helena Pound	2	MONEY
+SLL	Leone	2	MONEY
+SOS	Somali Shilling	2	MONEY
+SRD	Surinam Dollar	2	MONEY
+SSP	South Sudanese Pound	2	MONEY
+STD	Dobra	2	MONEY
+SVC	El Salvador Colon	2	MONEY
+SYP	Syrian Pound	2	MONEY
+SZL	Lilangeni	2	MONEY
+THB	Baht	2	MONEY
+TJS	Somoni	2	MONEY
+TMT	Turkmenistan New Manat	2	MONEY
+TND	Tunisian Dinar	3	MONEY
+TOP	Pa'anga	2	MONEY
+TRY	Turkish Lira	2	MONEY
+TTD	Trinidad and Tobago Dollar	2	MONEY
+TWD	New Taiwan Dollar	2	MONEY
+TZS	Tanzanian Shilling	2	MONEY
+UAH	Hryvnia	2	MONEY
+UGX	Uganda Shilling	0	MONEY
+USD	US Dollar	2	MONEY
+USN	US Dollar (Next day)	2	MONEY
+UYI	Uruguay Peso en Unidades Indexadas	0	MONEY
+UYU	Uruguayan Peso	2	MONEY
+UZS	Uzbekistan Sum	2	MONEY
+VEF	Bolivar	2	MONEY
+VND	Dong	0	MONEY
+VUV	Vatu	0	MONEY
+WST	Tala	2	MONEY
+XAF	Central African CFA Franc BCEAO	2	MONEY
+XAG	Silver	-1	METAL
+XAU	Gold	-1	METAL
+XCD	East Caribbean Dollar	2	MONEY
+XLC	Ethereum Lite Cash	-1	CRYPTO
+XLM	Stellar	-1	CRYPTO
+XMR	Monero	-1	CRYPTO
+XOF	West African CFA Franc BCEAO	2	MONEY
+XPD	Palladium	-1	METAL
+XPT	Platinum	-1	METAL
+XRP	Ripple	-1	CRYPTO
+XSU	Sucre	-1	MONEY
+XUA	ADB Unit of Account	-1	MONEY
+YER	Yemeni Rial	2	MONEY
+ZAR	Rand	2	MONEY
+ZEC	Zcash	-1	CRYPTO
+ZMW	Zambian Kwacha	2	MONEY
+ZWL	Zimbabwe Dollar	2	MONEY
