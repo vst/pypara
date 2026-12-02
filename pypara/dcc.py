@@ -1,6 +1,4 @@
-"""
-This module provides day-count convention definitions and functionality.
-"""
+"""This module provides day-count convention definitions and functionality."""
 
 __all__ = ["DCC", "DCCRegistry"]
 
@@ -24,9 +22,7 @@ DCFC = Callable[[Date, Date, Date, Decimal | None], Decimal]
 
 
 def _as_ccys(codes: set[str]) -> set[Currency]:
-    """
-    Converts a set of currency codes to a set of currencies.
-    """
+    """Converts a set of currency codes to a set of currencies."""
     return {Currencies[c] for c in codes}
 
 
@@ -59,9 +55,7 @@ def _get_actual_day_count(start: Date, end: Date) -> int:
 
 
 def _has_leap_day(start: Date, end: Date) -> bool:
-    """
-    Indicates if the range has any leap day.
-    """
+    """Indicates if the range has any leap day."""
     ## Get all leap years:
     years = {year for year in range(start.year, end.year + 1) if calendar.isleap(year)}
 
@@ -80,9 +74,7 @@ def _has_leap_day(start: Date, end: Date) -> bool:
 
 
 def _is_last_day_of_month(date: Date) -> bool:
-    """
-    Indicates if the date is the last day of the month.
-    """
+    """Indicates if the date is the last day of the month."""
     return date.day == calendar.monthrange(date.year, date.month)[1]
 
 
@@ -175,9 +167,7 @@ def _next_payment_date(start: Date, frequency: int | Decimal, eom: int | None = 
 
 
 def _construct_date(year: int, month: int, day: int) -> Date:
-    """
-    Constructs and returns date safely.
-    """
+    """Constructs and returns date safely."""
     if year <= 0 or month <= 0 or day <= 0:
         msg = "year, month and day must be greater than 0."
         raise ValueError(msg)
@@ -190,9 +180,7 @@ def _construct_date(year: int, month: int, day: int) -> Date:
 
 
 class DCC(NamedTuple):
-    """
-    Defines a day count convention model.
-    """
+    """Defines a day count convention model."""
 
     #: Defines the name of the day count convention.
     name: str
@@ -207,9 +195,7 @@ class DCC(NamedTuple):
     calculate_fraction_method: DCFC
 
     def calculate_fraction(self, start: Date, asof: Date, end: Date, freq: Decimal | None = None) -> Decimal:
-        """
-        Calculates the day count fraction based on the underlying methodology after performing some general checks.
-        """
+        """Calculate the day count fraction based on the underlying methodology after performing some general checks."""
         ## Checks if dates are provided properly:
         if not start <= asof <= end:
             ## Nope, return 0:
@@ -219,9 +205,7 @@ class DCC(NamedTuple):
         return self[3](start, asof, end, freq)
 
     def calculate_daily_fraction(self, start: Date, asof: Date, end: Date, freq: Decimal | None = None) -> Decimal:
-        """
-        Calculates daily fraction.
-        """
+        """Calculates daily fraction."""
         ## Get t-1 for asof:
         asof_minus_1 = asof - datetime.timedelta(days=1)
 
@@ -243,9 +227,7 @@ class DCC(NamedTuple):
         end: Date | None = None,
         freq: Decimal | None = None,
     ) -> Money:
-        """
-        Calculates the accrued interest.
-        """
+        """Calculates the accrued interest."""
         return principal * rate * self.calculate_fraction(start, asof, end or asof, freq)
 
     def coupon(
@@ -290,9 +272,7 @@ class DCCRegistryMachinery:
     """
 
     def __init__(self) -> None:
-        """
-        Initializes the registry.
-        """
+        """Initializes the registry."""
         ## Define the main registry buffer:
         self._buffer_main: dict[str, DCC] = {}
 
@@ -300,15 +280,11 @@ class DCCRegistryMachinery:
         self._buffer_altn: dict[str, DCC] = {}
 
     def _is_registered(self, name: str) -> bool:
-        """
-        Checks if the given name is ever registered before.
-        """
+        """Checks if the given name is ever registered before."""
         return name in self._buffer_main or name in self._buffer_altn
 
     def register(self, dcc: DCC) -> None:
-        """
-        Attempts to register the given day count convention.
-        """
+        """Attempts to register the given day count convention."""
         ## Check if the main name is ever registered before:
         if self._is_registered(dcc.name):
             ## Yep, raise a TypeError:
@@ -330,9 +306,7 @@ class DCCRegistryMachinery:
             self._buffer_altn[name] = dcc
 
     def _find_strict(self, name: str) -> DCC | None:
-        """
-        Attempts to find the day count convention by the given name.
-        """
+        """Attempts to find the day count convention by the given name."""
         return self._buffer_main.get(name) or self._buffer_altn.get(name)
 
     def find(self, name: str) -> DCC | None:
@@ -347,9 +321,7 @@ class DCCRegistryMachinery:
 
     @property
     def registry(self) -> list[DCC]:
-        """
-        Returns the main registry values.
-        """
+        """Returns the main registry values."""
         return list(self._buffer_main.values())
 
     @property

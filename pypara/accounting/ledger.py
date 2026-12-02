@@ -1,6 +1,4 @@
-"""
-This module provides data definitions and related functionality for preparing general ledgers.
-"""
+"""This module provides data definitions and related functionality for preparing general ledgers."""
 
 __all__ = [
     "GeneralLedger",
@@ -36,9 +34,7 @@ InitialBalances = dict[Account, Balance]
 
 @dataclass
 class LedgerEntry(Generic[_T]):
-    """
-    Provides a ledger entry model.
-    """
+    """Provides a ledger entry model."""
 
     #: Ledger the entry belongs to.
     ledger: "Ledger[_T]"
@@ -51,66 +47,48 @@ class LedgerEntry(Generic[_T]):
 
     @property
     def date(self) -> datetime.date:
-        """
-        Date of the ledger entry.
-        """
+        """Date of the ledger entry."""
         return self.posting.date
 
     @property
     def description(self) -> str:
-        """
-        Description of the ledger entry.
-        """
+        """Description of the ledger entry."""
         return self.posting.journal.description
 
     @property
     def amount(self) -> Amount:
-        """
-        Amount of the ledger entry.
-        """
+        """Amount of the ledger entry."""
         return self.posting.amount
 
     @property
     def cntraccts(self) -> list[Account]:
-        """
-        Counter accounts for the ledger entry.
-        """
+        """Counter accounts for the ledger entry."""
         return [p.account for p in self.posting.journal.postings if p.direction != self.posting.direction]
 
     @property
     def is_debit(self) -> bool:
-        """
-        Indicates if the ledger entry is a debit.
-        """
+        """Indicates if the ledger entry is a debit."""
         return self.posting.is_debit
 
     @property
     def is_credit(self) -> bool:
-        """
-        Indicates if the ledger entry is a credit.
-        """
+        """Indicates if the ledger entry is a credit."""
         return self.posting.is_credit
 
     @property
     def debit(self) -> Amount | None:
-        """
-        Returns the debit amount, if any.
-        """
+        """Returns the debit amount, if any."""
         return self.amount if self.is_debit else None
 
     @property
     def credit(self) -> Amount | None:
-        """
-        Returns the credit amount, if any.
-        """
+        """Returns the credit amount, if any."""
         return self.amount if self.is_credit else None
 
 
 @dataclass
 class Ledger(Generic[_T]):
-    """
-    Provides an account ledger model.
-    """
+    """Provides an account ledger model."""
 
     #: Account of the ledger.
     account: Account
@@ -123,9 +101,7 @@ class Ledger(Generic[_T]):
 
     @property
     def _last_balance(self) -> Quantity:
-        """
-        Returns the last balance.
-        """
+        """Returns the last balance."""
         try:
             return self.entries[-1].balance
         except IndexError:
@@ -150,9 +126,7 @@ class Ledger(Generic[_T]):
 
 @dataclass
 class GeneralLedger(Generic[_T]):
-    """
-    Provides a general ledger model.
-    """
+    """Provides a general ledger model."""
 
     #: Accounting period.
     period: DateRange
@@ -189,17 +163,13 @@ def build_general_ledger(
 
 
 class ReadInitialBalances(Protocol):
-    """
-    Type of functions which reads and returns initial balances.
-    """
+    """Type of functions which reads and returns initial balances."""
 
     def __call__(self, period: DateRange) -> InitialBalances: ...
 
 
 class GeneralLedgerProgram(Protocol[_T]):
-    """
-    Type definition of the program which builds general ledger.
-    """
+    """Type definition of the program which builds general ledger."""
 
     def __call__(self, period: DateRange) -> GeneralLedger[_T]: ...
 

@@ -87,9 +87,7 @@ Code = NewType("Code", str)
 
 
 class AccountType(Enum):
-    """
-    Provides an enumeration of types of accounts in balance sheet and income statement.
-    """
+    """Provides an enumeration of types of accounts in balance sheet and income statement."""
 
     #: Indicates asset accounts related to economic resources which are beneficial to the entity.
     ASSETS = "ASSETS"
@@ -107,9 +105,7 @@ class AccountType(Enum):
     EXPENSES = "EXPENSES"
 
     def __lt__(self, other: "AccountType") -> bool:
-        """
-        Provides a comparison for account type enums.
-        """
+        """Provides a comparison for account type enums."""
         ## Provides the order of enums:
         order: dict[AccountType, int] = {
             AccountType.ASSETS: 0,
@@ -125,56 +121,42 @@ class AccountType(Enum):
 
 @runtime_checkable
 class Account(Protocol):
-    """
-    Provides a base account model.
-    """
+    """Provides a base account model."""
 
     @property
     @abstractmethod
     def code(self) -> Code:
-        """
-        Code of the account.
-        """
+        """Code of the account."""
         ...
 
     @property
     @abstractmethod
     def name(self) -> str:
-        """
-        Name of the account.
-        """
+        """Name of the account."""
         ...
 
     @property
     @abstractmethod
     def type(self) -> AccountType:
-        """
-        Type of the account.
-        """
+        """Type of the account."""
         ...
 
     @property
     @abstractmethod
     def coa(self) -> "COA":
-        """
-        Chart of accounts of the account.
-        """
+        """Chart of accounts of the account."""
         ...
 
     @property
     @abstractmethod
     def parent(self) -> Optional["Account"]:
-        """
-        Parent of the account, if any.
-        """
+        """Parent of the account, if any."""
         ...
 
 
 @dataclass(frozen=True)
 class RootAccount:
-    """
-    Provides root account model.
-    """
+    """Provides root account model."""
 
     #: Code of the account.
     code: Code
@@ -190,18 +172,14 @@ class RootAccount:
 
     @property
     def parent(self) -> Optional["Account"]:
-        """
-        Parent account.
-        """
+        """Parent account."""
         ## I wish I could do `parent: ClassVar[Optional["Account"]] = None` instead!
         return None
 
 
 @dataclass(frozen=True)
 class SubAccount:
-    """
-    Provides sub-account model.
-    """
+    """Provides sub-account model."""
 
     #: Code of the account.
     code: Code
@@ -214,30 +192,22 @@ class SubAccount:
 
     @property
     def type(self) -> AccountType:
-        """
-        Type of the account.
-        """
+        """Type of the account."""
         return self.parent.type
 
     @property
     def coa(self) -> "COA":
-        """
-        Chart of accounts the account belongs to.
-        """
+        """Chart of accounts the account belongs to."""
         return self.parent.coa
 
 
 @dataclass(frozen=True)
 class COA:
-    """
-    Provides a model of chart of accounts.
-    """
+    """Provides a model of chart of accounts."""
 
     @dataclass
     class Node:
-        """
-        Provides a node definition for the chart of accounts tree.
-        """
+        """Provides a node definition for the chart of accounts tree."""
 
         #: Account of the node.
         account: Account
@@ -255,9 +225,7 @@ class COA:
     rootspec: InitVar[dict[AccountType, tuple[Code, str]] | None] = None
 
     def __post_init__(self, rootspec: dict[AccountType, tuple[Code, str]] | None) -> None:
-        """
-        Initializes the root accounts buffer.
-        """
+        """Initializes the root accounts buffer."""
         ## Do we have a rootspec?
         rootspec = rootspec or {}
 
@@ -270,30 +238,22 @@ class COA:
             self._accounts[code] = RootAccount(code, name, t, self)
 
     def __iter__(self) -> Iterator[tuple[Code, Account]]:
-        """
-        Returns an iterable of account code and account tuples.
-        """
+        """Returns an iterable of account code and account tuples."""
         return ((c, a) for c, a in self._accounts.items())
 
     @property
     def accounts(self) -> Iterable[Account]:
-        """
-        All accounts of the chart of accounts.
-        """
+        """All accounts of the chart of accounts."""
         return iter(self._accounts.values())
 
     @property
     def toplevel(self) -> Iterable[Account]:
-        """
-        Top-level accounts (balance sheet and income statement accounts) of the chart of accounts.
-        """
+        """Top-level accounts (balance sheet and income statement accounts) of the chart of accounts."""
         return (a for a in self.accounts if a.parent is None)
 
     @property
     def structure(self) -> Iterable["COA.Node"]:
-        """
-        Tree-like structure of the chart of accounts.
-        """
+        """Tree-like structure of the chart of accounts."""
         return map(self.nodify, self.toplevel)
 
     def find(self, code: Code) -> Account | None:
@@ -395,8 +355,6 @@ class COA:
 
 
 class ReadChartOfAccounts(Protocol):
-    """
-    Type of functions which read chart-of-accounts from a source.
-    """
+    """Type of functions which read chart-of-accounts from a source."""
 
     def __call__(self) -> COA: ...

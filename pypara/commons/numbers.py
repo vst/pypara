@@ -1,6 +1,4 @@
-"""
-This module provides common numeric type definitions, constants and functions.
-"""
+"""This module provides common numeric type definitions, constants and functions."""
 
 __all__ = [
     "CENT",
@@ -103,16 +101,12 @@ HUNDRED = Decimal(100)
 
 
 def make_quantizer(precision: int) -> Decimal:
-    """
-    Creates a quantifier as per the given precision.
-    """
+    """Creates a quantifier as per the given precision."""
     return Decimal(f"0.{''.join(['0' * precision])}")
 
 
 def make_quantize_func(quantizer: Decimal) -> Callable[[Decimal], Decimal]:
-    """
-    Creates a quantize function with the given quantizer.
-    """
+    """Creates a quantize function with the given quantizer."""
     return lambda x: x.quantize(quantizer)
 
 

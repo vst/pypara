@@ -35,9 +35,7 @@ class IncompatibleCurrencyError(ValueError):
     """
 
     def __init__(self, ccy1: Currency, ccy2: Currency, operation: str = "<Unspecified>") -> None:
-        """
-        Initializes an incompatible currency error message.
-        """
+        """Initializes an incompatible currency error message."""
         ## Keep slots:
         self.ccy1 = ccy1
         self.ccy2 = ccy2
@@ -58,9 +56,7 @@ _T = TypeVar("_T")
 
 
 class Money(ABC):
-    """
-    Provides an abstract money model and its semantics.
-    """
+    """Provides an abstract money model and its semantics."""
 
     ## No need for slots.
     __slots__ = ()
@@ -129,9 +125,7 @@ class Money(ABC):
 
     @abstractmethod
     def abs(self) -> "Money":
-        """
-        Returns the absolute money if *defined*, itself otherwise.
-        """
+        """Returns the absolute money if *defined*, itself otherwise."""
 
     @abstractmethod
     def negative(self) -> "Money":
@@ -142,9 +136,7 @@ class Money(ABC):
 
     @abstractmethod
     def positive(self) -> "Money":
-        """
-        Returns same monetary value if *defined*, itself otherwise.
-        """
+        """Returns same monetary value if *defined*, itself otherwise."""
 
     @abstractmethod
     def round(self, ndigits: int = 0) -> "Money":
@@ -539,9 +531,7 @@ class Money(ABC):
 
     @classmethod
     def of(cls, ccy: Currency | None, qty: Decimal | None, dov: Date | None) -> "Money":
-        """
-        Provides a factory method to create a new money object in a safe manner.
-        """
+        """Provides a factory method to create a new money object in a safe manner."""
         if qty is None or ccy is None or dov is None:
             return NoMoney
         return SomeMoney(ccy, ccy.quantize(qty), dov)
@@ -549,9 +539,7 @@ class Money(ABC):
     @property
     @abstractmethod
     def price(self) -> "Price":
-        """
-        Returns the price representation of the money object.
-        """
+        """Returns the price representation of the money object."""
 
     @abstractmethod
     def __bool__(self) -> bool: ...
@@ -615,9 +603,7 @@ class Money(ABC):
 
 
 class SomeMoney(Money, NamedTuple("SomeMoney", [("ccy", Currency), ("qty", Decimal), ("dov", Date)])):
-    """
-    Provides a *defined* money object model.
-    """
+    """Provides a *defined* money object model."""
 
     __slots__ = ()
 
@@ -1024,9 +1010,7 @@ NoMoney = NoneMoney()
 
 
 class Price(ABC):
-    """
-    Provides an abstract price model and its semantics.
-    """
+    """Provides an abstract price model and its semantics."""
 
     ## No need for slots.
     __slots__ = ()
@@ -1095,9 +1079,7 @@ class Price(ABC):
 
     @abstractmethod
     def abs(self) -> "Price":
-        """
-        Returns the absolute price if *defined*, itself otherwise.
-        """
+        """Returns the absolute price if *defined*, itself otherwise."""
 
     @abstractmethod
     def negative(self) -> "Price":
@@ -1108,9 +1090,7 @@ class Price(ABC):
 
     @abstractmethod
     def positive(self) -> "Price":
-        """
-        Returns same monetary value if *defined*, itself otherwise.
-        """
+        """Returns same monetary value if *defined*, itself otherwise."""
 
     @abstractmethod
     def round(self, ndigits: int = 0) -> "Price":
@@ -1325,9 +1305,7 @@ class Price(ABC):
 
     @abstractmethod
     def with_dov(self, dov: Date) -> "Price":
-        """
-        Creates a new price object with the given value date if price is *defined*, returns itself otherwise.
-        """
+        """Creates a new price object with the given value date if price is *defined*, returns itself otherwise."""
 
     @abstractmethod
     def ccy_or(self, default: Currency) -> Currency:
@@ -1483,9 +1461,7 @@ class Price(ABC):
     @property
     @abstractmethod
     def money(self) -> Money:
-        """
-        Returns the money representation of the price object.
-        """
+        """Returns the money representation of the price object."""
 
     @classmethod
     def na(cls) -> "Price":
@@ -1527,9 +1503,7 @@ class Price(ABC):
 
     @classmethod
     def of(cls, ccy: Currency | None, qty: Decimal | None, dov: Date | None) -> "Price":
-        """
-        Provides a factory method to create a new price object in a safe manner.
-        """
+        """Provides a factory method to create a new price object in a safe manner."""
         if qty is None or ccy is None or dov is None:
             return NoPrice
         return SomePrice(ccy, qty, dov)
@@ -1596,9 +1570,7 @@ class Price(ABC):
 
 
 class SomePrice(Price, NamedTuple("SomePrice", [("ccy", Currency), ("qty", Decimal), ("dov", Date)])):
-    """
-    Provides a *defined* price object model.
-    """
+    """Provides a *defined* price object model."""
 
     __slots__ = ()
 

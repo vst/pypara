@@ -1,6 +1,4 @@
-"""
-This module provides data definitions and functionality related to journal entries and postings.
-"""
+"""This module provides data definitions and functionality related to journal entries and postings."""
 
 __all__ = [
     "Direction",
@@ -26,9 +24,7 @@ _T = TypeVar("_T")
 
 
 class Direction(Enum):
-    """
-    Provides an enumeration for indicating increment and decrement events.
-    """
+    """Provides an enumeration for indicating increment and decrement events."""
 
     #: Declares the value type.
     value: int
@@ -61,9 +57,7 @@ _debit_mapping: dict[Direction, set[AccountType]] = {
 
 @dataclass(frozen=True)
 class Posting(Generic[_T]):
-    """
-    Provides a posting value object model.
-    """
+    """Provides a posting value object model."""
 
     #: Journal entry the posting belongs to.
     journal: "JournalEntry[_T]"
@@ -82,24 +76,18 @@ class Posting(Generic[_T]):
 
     @property
     def is_debit(self) -> bool:
-        """
-        Indicates if this posting is a debit.
-        """
+        """Indicates if this posting is a debit."""
         return self.account.type in _debit_mapping[self.direction]
 
     @property
     def is_credit(self) -> bool:
-        """
-        Indicates if this posting is a credit.
-        """
+        """Indicates if this posting is a credit."""
         return not self.is_debit
 
 
 @dataclass(frozen=True)
 class JournalEntry(Generic[_T]):
-    """
-    Provides a journal entry model.
-    """
+    """Provides a journal entry model."""
 
     #: Date of the entry.
     date: datetime.date
@@ -118,30 +106,22 @@ class JournalEntry(Generic[_T]):
 
     @property
     def increments(self) -> Iterable[Posting[_T]]:
-        """
-        Increment event postings of the journal entry.
-        """
+        """Increment event postings of the journal entry."""
         return (p for p in self.postings if p.direction == Direction.INC)
 
     @property
     def decrements(self) -> Iterable[Posting[_T]]:
-        """
-        Decrement event postings of the journal entry.
-        """
+        """Decrement event postings of the journal entry."""
         return (p for p in self.postings if p.direction == Direction.DEC)
 
     @property
     def debits(self) -> Iterable[Posting[_T]]:
-        """
-        Debit postings of the journal entry.
-        """
+        """Debit postings of the journal entry."""
         return (p for p in self.postings if p.is_debit)
 
     @property
     def credits(self) -> Iterable[Posting[_T]]:
-        """
-        Credit postings of the journal entry.
-        """
+        """Credit postings of the journal entry."""
         return (p for p in self.postings if p.is_credit)
 
     def post(self, date: datetime.date, account: Account, quantity: Quantity) -> "JournalEntry[_T]":
@@ -174,8 +154,6 @@ class JournalEntry(Generic[_T]):
 
 
 class ReadJournalEntries(Protocol[_T]):
-    """
-    Type of functions which read journal entries from a source.
-    """
+    """Type of functions which read journal entries from a source."""
 
     def __call__(self, period: DateRange) -> Iterable[JournalEntry[_T]]: ...

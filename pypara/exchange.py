@@ -1,6 +1,4 @@
-"""
-This module provides definitions and functionality related to foreign-exchange conversions.
-"""
+"""This module provides definitions and functionality related to foreign-exchange conversions."""
 
 __all__ = ["FXRate", "FXRateLookupError", "FXRateService"]
 
@@ -15,14 +13,10 @@ from .currencies import Currency
 
 
 class FXRateLookupError(LookupError):
-    """
-    Provides an exception indicating that the foreign exchange rate is not found.
-    """
+    """Provides an exception indicating that the foreign exchange rate is not found."""
 
     def __init__(self, ccy1: Currency, ccy2: Currency, asof: Date) -> None:
-        """
-        Initializes the foreign exchange rate lookup error.
-        """
+        """Initializes the foreign exchange rate lookup error."""
         ## Keep the slots:
         self.ccy1 = ccy1
         self.ccy2 = ccy2
@@ -135,9 +129,7 @@ class FXRate(NamedTuple):
 
 
 class FXRateService(metaclass=ABCMeta):
-    """
-    Provides an abstract class for serving foreign exchange rates.
-    """
+    """Provides an abstract class for serving foreign exchange rates."""
 
     #: Defines the default foreign exchange rate service for the runtime.
     default: Optional["FXRateService"] = None  # noqa: E704

@@ -1,6 +1,4 @@
-"""
-This module provides common error definitions and routines for :py:mod:`pypara`.
-"""
+"""This module provides common error definitions and routines for :py:mod:`pypara`."""
 
 __all__ = ["ProgrammingError"]
 

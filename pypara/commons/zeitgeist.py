@@ -1,6 +1,4 @@
-"""
-This module defines common date/time typings and functions.
-"""
+"""This module defines common date/time typings and functions."""
 
 __all__ = [
     "Date",
@@ -125,9 +123,7 @@ class OpenDateRange:
 
     @staticmethod
     def _drange(start: Date, end: Date) -> Iterator[Date]:
-        """
-        Returns a date range.
-        """
+        """Returns a date range."""
         while start <= end:
             yield start
             start = start + TimeDelta(days=1)

@@ -1,6 +1,4 @@
-"""
-This module defines type definitions and functions for various purposes.
-"""
+"""This module defines type definitions and functions for various purposes."""
 
 __all__ = ["Guid", "makeguid"]
 
